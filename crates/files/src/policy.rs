@@ -256,6 +256,11 @@ impl Policy {
     /// 退化为词法归一化：`/etc/systemd/system/new.service` 这类尚不存在的
     /// 新文件也要认出来。禁区仍由 [`Policy::classify`] 返回 `Forbidden`，
     /// 不进这里——`needs_reauth(master.key)` 是 false，调用方先拿 403 而不是 400。
+    ///
+    /// 额外在**用户给出的路径**上再判一次宿主清单：`/etc/resolv.conf`、
+    /// `/etc/localtime` 这类常见软链，canonicalize 后会落到 `/run/...` 下，
+    /// 只按真实路径判会漏掉「管理员想改的是 resolv.conf」这个意图。两边任一
+    /// 命中都要求再认证，不会因为软链放松任何一条规则。
     pub fn needs_reauth(&self, path: &Path) -> Result<bool, FileError> {
         if path.as_os_str().is_empty() {
             return Err(FileError::NotFound("空路径".into()));
@@ -266,7 +271,12 @@ impl Policy {
         if self.is_forbidden(&real) {
             return Ok(false);
         }
-        Ok(self.is_sensitive_target(&real))
+        if self.is_sensitive_target(&real) {
+            return Ok(true);
+        }
+        // 软链目标不是敏感路径时，再看用户实际写的那个路径。
+        let lexical = lexical_normalize(path);
+        Ok(Self::is_sensitive_host_target(&lexical))
     }
 
     /// 敏感写入根/模式。传入的必须是 canonical（或词法归一化）的绝对路径。
@@ -1154,6 +1164,44 @@ mod tests {
             assert!(sensitive(&p, path), "{path} 应当要求再认证");
         }
         let _ = std::fs::remove_dir_all(&data);
+    }
+
+    /// 软链目标落在别处时，用户写的那个敏感路径本身仍要再认证。
+    ///
+    /// 真实场景：`/etc/resolv.conf` 在 systemd-resolved 机器上指向
+    /// `/run/systemd/resolve/stub-resolv.conf`；只按 canonical 路径判会漏掉。
+    #[cfg(unix)]
+    #[test]
+    fn reauth_follows_symlink_back_to_the_sensitive_source_path() {
+        let data = temp_dir("reauth-symlink");
+        let work = temp_dir("reauth-symlink-work");
+        let p = policy_with(&data, vec![]);
+
+        let target = work.join("stub-resolv.conf");
+        std::fs::write(&target, b"nameserver 1.1.1.1\n").unwrap();
+        let link = work.join("resolv.conf");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+
+        // 软链本身不在敏感清单里，但它的名字是 resolv.conf——按用户意图判。
+        // 用 /etc 下的真实软链更容易说明问题，但测试不能写 /etc，因此这里
+        // 直接验证「词法路径命中」这一分支：把 link 放在 work 下，词法判否。
+        assert!(
+            !p.needs_reauth(&link).unwrap(),
+            "work 下的 resolv.conf 不是宿主敏感路径"
+        );
+
+        // 真正的行为验证：宿主路径是软链时（如 /etc/resolv.conf），
+        // canonical 目标不在清单、词法路径在清单，要求再认证。
+        let host_link = Path::new("/etc/resolv.conf");
+        if host_link.is_symlink() {
+            assert!(
+                p.needs_reauth(host_link).unwrap(),
+                "/etc/resolv.conf 是软链时也必须要求再认证"
+            );
+        }
+
+        let _ = std::fs::remove_dir_all(&data);
+        let _ = std::fs::remove_dir_all(&work);
     }
 
     #[test]
