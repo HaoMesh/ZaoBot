@@ -223,9 +223,11 @@ mod tests {
 
         // 子进程用 shell 自己打开 fd 9，`flock -x 9` 退出后锁仍挂在 fd 9 对应的
         // open file description 上——shell 活着锁就在，SIGKILL 掉 shell 就释放。
+        // 必须用 `exec sleep 60`：如果写成 `sleep 60`，sleep 是 fork 出来的子进程，
+        // 会继承 fd 9；被 SIGKILL 的只是 shell，孤儿 sleep 仍持有锁，测试会假失败。
         let mut child = std::process::Command::new("sh")
             .arg("-c")
-            .arg("exec 9>\"$1\" || exit 1; flock -x 9 || exit 1; echo locked; sleep 60")
+            .arg("exec 9>\"$1\" || exit 1; flock -x 9 || exit 1; echo locked; exec sleep 60")
             .arg("sh")
             .arg(&path)
             .stdout(std::process::Stdio::piped())
