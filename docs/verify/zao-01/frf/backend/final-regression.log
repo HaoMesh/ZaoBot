@@ -1,0 +1,128 @@
+ZAO-01V backend final regression 2026-12-10T23:37:04+08:00
+
+
+===== panel-server full =====
+锁已获取：test -p panel-server
+本次同步有 4 个文件内容变化
+  crates/server/src/routes_bots.rs
+  docs/verify/zao-01/report.md
+  docs/verify/zao-01/frf/backend/final-regression.log
+  docs/verify/zao-01/frf/frontend/full-regression.log
+镜像同步：983 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.88s
+  … test 2.004s
+  … test 4.008s
+  … test 6.012s
+  … test 8.016s
+  … test 10.020s
+  … test 12.024s
+  … test 14.028s
+  … test 16.032s
+  … test 18.036s
+  … test 20.041s
+  … test 22.046s
+  … test 24.050s
+  … test 26.053s
+  … test 28.057s
+  … test 30.061s
+  … test 32.065s
+  … test 34.070s
+  … test 36.074s
+  … test 38.078s
+  … test 40.091s
+  … test 42.097s
+  … test 44.110s
+  … test 46.126s
+  … test 48.135s
+  … test 50.147s
+  … test 52.159s
+  … test 54.166s
+  … test 56.176s
+  … test 58.182s
+  … test 60.190s
+  … test 62.199s
+  … test 64.209s
+  … test 66.219s
+  … test 68.227s
+  … test 70.233s
+  … test 72.243s
+  … test 74.251s
+  … test 76.262s
+  … test 78.273s
+  … test 80.288s
+  … test 82.303s
+  … test 84.308s
+  [test] 通过  84.89s
+  test result: ok. 1494 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 43.86s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1502 个测试
+
+===== panel-core full =====
+锁已获取：test -p panel-core
+本次同步有 12 个文件内容变化
+  crates/agent/src/lib.rs
+  crates/agent/src/secrets.rs
+  crates/core/src/db.rs
+  crates/server/src/propose.rs
+  crates/server/src/routes_agent.rs
+  crates/server/src/routes_agent_sessions.rs
+  crates/server/src/routes_bots.rs
+  crates/server/src/routes_playbook.rs
+  …另有 4 个，未逐一列出
+镜像同步：984 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.65s
+  … test 2.004s
+  … test 4.009s
+  … test 6.015s
+  [test] 通过  6.17s
+  test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.13s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 204 个测试
+
+===== panel-agent full =====
+锁已获取：test -p panel-agent
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/final-regression.log
+镜像同步：984 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.64s
+  … test 2.004s
+  [test] 通过  3.68s
+  test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 41 个测试
+
+===== clippy =====
+锁已获取：clippy -p panel-core -p panel-server -p panel-agent
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/final-regression.log
+镜像同步：984 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.65s
+  … clippy 2.004s
+  … clippy 4.008s
+  … clippy 6.012s
+  … clippy 8.016s
+  … clippy 10.020s
+  … clippy 12.024s
+  … clippy 14.029s
+  … clippy 16.033s
+  … clippy 18.037s
+  … clippy 20.041s
+  … clippy 22.045s
+  … clippy 24.049s
+  … clippy 26.053s
+  … clippy 28.057s
+  … clippy 30.062s
+  … clippy 32.066s
+  [clippy] 通过  33.13s
+clippy 通过  33.1s
+
+===== fmt-check =====
+锁已获取：fmt-check
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/final-regression.log
+镜像同步：984 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.65s
+  … fmt-check 2.004s
+  [fmt-check] 通过  2.67s
+fmt-check 通过  2.7s

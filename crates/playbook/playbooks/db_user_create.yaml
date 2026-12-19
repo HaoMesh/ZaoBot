@@ -1,0 +1,44 @@
+# 数据库：建用户。口令是 kind: secret：不进运行记录、审计、报告与 SSE，
+# 只经 stdin 语句送进 mysql 客户端。
+id: db_user_create
+name: 新建数据库用户
+description: 创建一个数据库用户并设置初始口令（MySQL / PostgreSQL）。口令只在本机执行期间存在。
+category: 数据库
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 psql（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: user
+    label: 用户名
+    required: true
+    placeholder: appuser
+    help: 只允许字母、数字与下划线，最长 32；PostgreSQL 只接受小写
+  - name: host
+    label: 允许从哪连接
+    kind: choice
+    options: [localhost, loopback, "::1", any]
+    default: localhost
+    help: ::1 是 IPv6 回环；any 等于 %，允许任何主机连接，确认防火墙与数据库层面都受控。PostgreSQL 没有 user@host，此参数会被忽略
+  - name: password
+    label: 初始口令
+    kind: secret
+    required: true
+    help: 8-64 位，只允许字母、数字与 !@#%^&*()_+=-；执行后不再展示
+steps:
+  - id: create
+    name: 创建用户
+    action: db_user_create
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      user: "{{ params.user }}"
+      host: "{{ params.host }}"
+      password: "{{ params.password }}"

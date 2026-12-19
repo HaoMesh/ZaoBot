@@ -1,0 +1,176 @@
+{
+  "results": [
+    {
+      "name": "real backend login and Bot page load",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "legacy NULL-Bot history is visible under default Bot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "create Bot switches URL and current Bot",
+      "ok": true,
+      "detail": "bot_b9cda826c745d41a"
+    },
+    {
+      "name": "Escape closes memory dialog without writing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape returns focus to memory trigger",
+      "ok": true,
+      "detail": "新增第一条记忆"
+    },
+    {
+      "name": "cancel memory dialog performs no write",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "memory create and edit round-trip through real backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "secret-shaped memory is rejected with safe Chinese error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live acceptance seed Bot A exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switching Bot replaces memory list without mixing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switching Bot replaces the session list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "second Bot session list is isolated in browser",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "second Bot memory is isolated in browser",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "memory delete is keyboard operable and round-trips",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "busy Bot switch is refused without changing URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stop returns busy conversation to idle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "new conversation clears previous session URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "archived Bot history opens read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seed Bot with fixed provider for UI conflict",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "provider_in_use shows actionable Chinese reason in model settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "memory 375px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":375,\"scroll\":375}"
+    },
+    {
+      "name": "conversation 375px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":375,\"scroll\":375}"
+    },
+    {
+      "name": "memory 960px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":960,\"scroll\":960}"
+    },
+    {
+      "name": "conversation 960px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":960,\"scroll\":960}"
+    },
+    {
+      "name": "memory 1440px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":1440,\"scroll\":1440}"
+    },
+    {
+      "name": "conversation 1440px has no page-level horizontal overflow",
+      "ok": true,
+      "detail": "{\"width\":1440,\"scroll\":1440}"
+    },
+    {
+      "name": "dark theme can be applied and page remains rendered",
+      "ok": true,
+      "detail": " -> dark"
+    },
+    {
+      "name": "light theme can be restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Dock shares the current Bot with the full page",
+      "ok": true,
+      "detail": "当前 Bot：浏览器新建 Bot，点击切换"
+    },
+    {
+      "name": "no unhandled page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "expected validation and provider conflict responses were observed",
+      "ok": true,
+      "detail": "400 http://192.168.5.105:20190/api/bots/bot_b9cda826c745d41a/memories | 409 http://192.168.5.105:20190/api/providers/p_f8ede8b78564"
+    },
+    {
+      "name": "no unhandled console errors beyond expected HTTP probes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no 5xx responses during browser acceptance",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badResponses": [],
+  "expectedHttpErrors": [
+    "400 http://192.168.5.105:20190/api/bots/bot_b9cda826c745d41a/memories",
+    "409 http://192.168.5.105:20190/api/providers/p_f8ede8b78564"
+  ]
+}

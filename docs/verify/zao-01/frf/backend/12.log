@@ -1,0 +1,14 @@
+锁已获取：test -p panel-agent --filter prompt
+本次同步有 6 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  crates/backup/src/backup_crypto.rs
+  docs/verify/zao-01/frf/backend/11.log
+  docs/verify/zao-01/frf/backend/12.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：962 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  [test] 通过  0.32s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.01s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 8 个测试

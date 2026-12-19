@@ -1,0 +1,17 @@
+[package]
+name = "zaobot-files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-tools.workspace = true
+serde.workspace = true
+sha2.workspace = true
+hex.workspace = true
+libc.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

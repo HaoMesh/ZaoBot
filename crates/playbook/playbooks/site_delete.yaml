@@ -1,0 +1,110 @@
+# 删站：断言 → 停用 → 校验 → 重载 → 删源文件。
+#
+# 与 site_create 对称，但开头多了两道断言：`unlink` 是幂等的（目标不存在也返回
+# 成功），直接拿它删站，输错域名会「成功」删掉一个不存在的站，用户以为删了。
+#
+# **要求站点当前已启用**。disable 的 rollback 是「恢复软链」：站点本来就没启用时
+# 回滚会凭空造出一条链接，把状态改坏。要求「已启用」，回滚就总是精确的——
+# 删了哪条链接，就恢复哪条。建到一半、或被手工停用的站，请人工看一眼再处理。
+#
+# **日志不删**。`logs/` 下的文件保留：删完站，「它昨天为什么 502」还得查得到。
+#
+# **停用 ≠ 删除。** 只想临时下线、维护、排查问题，用 `site_disable`：它做的是
+# 这个剧本的前半段（断言 → 摘链 → 校验 → 重载），配置留在 sites-available，
+# 随时能启用回来。这个剧本多出来的只有 remove_conf 那一步，而它不可逆。
+id: site_delete
+name: 删除站点
+description: 下线并删除一个 ZaoBot 管理的 nginx 站点；要求站点当前已启用（未启用的站请人工确认后再处理），nginx 日志保留不删，便于事后排查。
+category: 站点
+danger: true
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 两个 conf 用的都是它；有一个不存在，剧本第一步就失败
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+  # 参数名叫 nginx_unit 而不是 unit：剧本里别处（如 service_restart）的 `unit`
+  # 指的是被操作的服务名，这里指的是「载入配置的那个 nginx 进程」。
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+steps:
+  - id: check_conf
+    name: 检查站点配置存在
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+
+  - id: check_enabled
+    name: 检查站点已启用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      # 只断言「存在」不够：手工放进来的普通文件也会通过，而 disable 的 unlink
+      # 会把它删掉、回滚的 symlink 再把它重建成软链——类型被换掉，不是原状。
+      expect: symlink
+
+  # 只删软链。nginx 内存里还留着配置，这一步之后它仍在服务这个站，
+  # 要到 reload 才真正停下。
+  #
+  # 「只停用不删配置」不用这个剧本——用 site_disable。
+  # 这一步是删除流程的第一步，回滚靠后面的 symlink 恢复；
+  # 如果用户只是想临时下线，应该走 site_disable（它没有 remove_conf 那一步）。
+  # 反过来说：这个剧本的 disable 之所以还要写完整，是因为它后面紧跟着删除，
+  # 停用失败的站不该被继续删——那一步的断言与回滚是这个顺序成立的前提。
+  - id: disable
+    name: 停用站点
+    action: unlink
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+    # 回滚点：删的是哪条软链就恢复哪条。check_enabled 保证了这里不会凭空造链接。
+    rollback:
+      action: symlink
+      args:
+        target: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+        link: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+
+  # 不传 conf：走 nginx 编译时指定的主配置，纳管后的站点在 include 链里。
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  # 源文件最后删：即便这一步失败（权限问题），站点也已经下线了，
+  # 不会出现「文件删了但 nginx 还跑着旧配置」。
+  # 不写 rollback：已删内容无法恢复，与其写个假的，不如把这一步放在最后。
+  - id: remove_conf
+    name: 删除站点配置
+    action: unlink
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+
+  # 断言「真的没了」。file_stat 对不存在的路径返回 Ok(exists=false)，
+  # 用它做这一步等于没验：删掉了是 ok，权限问题静默残留也是 ok。
+  - id: verify
+    name: 确认配置已删除
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: absent
+      # 这个「不存在」是上面 remove_conf 造出来的结果。预演里文件没删，
+      # 真查会报「仍然存在」；断言留到真跑。
+      # 注意 check_conf / check_enabled 不写这个参数：它们是前提，预演也该查。
+      origin: output

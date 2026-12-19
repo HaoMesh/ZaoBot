@@ -1,0 +1,42 @@
+# 安全清理固定缓存（system_cleanup）。
+#
+# 只清理四类可解释对象：APT 下载缓存、7 天前 systemd journal、Docker 悬空镜像、
+# 7 天前 Docker 构建缓存。不接收路径，不删除用户文件、数据库、站点、容器、
+# 命名卷或网络；清理不可回滚，必须先预演、再确认并输入当前密码。
+id: system_cleanup
+name: 安全清理缓存
+description: 清理 APT 下载缓存、7 天前 journal、Docker 悬空镜像与 7 天前构建缓存；不碰用户数据。
+category: 系统
+danger: true
+reauth: true
+params:
+  - name: apt_cache
+    label: APT 下载缓存
+    kind: bool
+    default: "true"
+    help: 只删 /var/cache/apt/archives 里已下载的 .deb，不影响已安装软件。
+  - name: journal
+    label: 系统日志（保留最近 7 天）
+    kind: bool
+    default: "true"
+    help: 执行 journalctl --vacuum-time=7d，最近 7 天日志保留。
+  - name: docker_images
+    label: Docker 悬空镜像
+    kind: bool
+    default: "true"
+    help: 只删无标签、无容器引用的镜像；不删除容器、卷或网络。
+  - name: docker_build_cache
+    label: Docker 构建缓存（7 天前）
+    kind: bool
+    default: "true"
+    help: 只清 7 天前的构建缓存，不删除正在使用的镜像或卷。
+steps:
+  - id: cleanup
+    name: 清理缓存
+    action: system_cleanup
+    args:
+      apt_cache: "{{ params.apt_cache }}"
+      journal: "{{ params.journal }}"
+      docker_images: "{{ params.docker_images }}"
+      docker_build_cache: "{{ params.docker_build_cache }}"
+    timeout_secs: 900

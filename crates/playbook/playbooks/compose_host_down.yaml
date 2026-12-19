@@ -1,0 +1,40 @@
+# 停止一个 Docker 宿主机上已有的 Compose 项目（单步、原地操作）。
+#
+# `danger: true` + `reauth: true`：down 会停掉服务，`remove_volumes: true` 还会
+# 删除命名卷。`compose_down` 本身已在 ACTION_REAUTH 清单里；卷必须由用户勾选，
+# 默认执行 `down`（不带 `-v`）。
+#
+# 面板不移动、不改写这个项目的任何文件；卸载面板不会停止这些容器。
+id: compose_host_down
+name: 停止宿主 Compose 项目
+description: 原地停止并移除 Docker 宿主机上已有 Compose 项目的容器，可选择删除命名卷；不移动、不改写 compose 文件，面板卸载不会停止这些容器。
+category: 容器
+danger: true
+reauth: true
+params:
+  - name: project
+    label: 项目名
+    kind: string
+    required: true
+    placeholder: myapp
+    help: Docker Compose 项目名；必须与 compose 文件所在目录同名
+  - name: file
+    label: compose 配置文件
+    kind: string
+    required: true
+    help: 容器接口给出的真实配置路径（不一定是 compose.yaml）
+  - name: remove_volumes
+    label: 同时删除命名卷
+    kind: bool
+    default: "false"
+    help: 勾选后执行 down -v；卷里的数据不可恢复
+steps:
+  - id: down
+    name: 原地停止并移除
+    action: compose_down
+    args:
+      project: "{{ params.project }}"
+      file: "{{ params.file }}"
+      remove_volumes: "{{ params.remove_volumes }}"
+      allow_host: "true"
+    timeout_secs: 600

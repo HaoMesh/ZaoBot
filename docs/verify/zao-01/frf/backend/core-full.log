@@ -1,0 +1,208 @@
+锁已获取：test -p panel-core
+本次同步有 3 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend/core-full.log
+  docs/verify/zao-01/frf/backend/server-full.log
+镜像同步：968 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.66s
+  … test 2.005s
+  [test] 失败  3.67s
+
+failures:
+
+---- db::tests::fresh_database_has_agent_tables stdout ----
+
+thread 'db::tests::fresh_database_has_agent_tables' (481082) panicked at crates/core/src/db.rs:6178:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- db::tests::fresh_database_has_alert_tables_with_last_resolved_at stdout ----
+
+thread 'db::tests::fresh_database_has_alert_tables_with_last_resolved_at' (481083) panicked at crates/core/src/db.rs:8030:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+
+---- db::tests::fresh_database_has_certificates_table stdout ----
+
+thread 'db::tests::fresh_database_has_certificates_table' (481085) panicked at crates/core/src/db.rs:6924:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+
+---- db::tests::fresh_database_has_docker_image_notes_table stdout ----
+
+thread 'db::tests::fresh_database_has_docker_image_notes_table' (481104) panicked at crates/core/src/db.rs:6503:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+
+---- db::tests::fresh_database_has_host_snapshots_table stdout ----
+
+thread 'db::tests::fresh_database_has_host_snapshots_table' (481106) panicked at crates/core/src/db.rs:7399:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+
+---- db::tests::fresh_database_is_at_latest_version stdout ----
+
+thread 'db::tests::fresh_database_is_at_latest_version' (481109) panicked at crates/core/src/db.rs:5250:9:
+assertion `left == right` failed: 新库要直接建到最新版本
+  left: 21
+ right: 20
+
+---- db::tests::fresh_database_has_totp_and_last_seen_columns stdout ----
+
+thread 'db::tests::fresh_database_has_totp_and_last_seen_columns' (481108) panicked at crates/core/src/db.rs:6426:9:
+assertion `left == right` failed
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v11_database_and_keeps_rows stdout ----
+
+thread 'db::tests::upgrades_v11_database_and_keeps_rows' (481205) panicked at crates/core/src/db.rs:7569:9:
+assertion `left == right` failed: v11 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v13_database_adds_metric_io_columns stdout ----
+
+thread 'db::tests::upgrades_v13_database_adds_metric_io_columns' (481220) panicked at crates/core/src/db.rs:7362:9:
+assertion `left == right` failed: v13 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics stdout ----
+
+thread 'db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics' (481221) panicked at crates/core/src/db.rs:7466:9:
+assertion `left == right` failed: v14 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_existing_v2_database stdout ----
+
+thread 'db::tests::upgrades_existing_v2_database' (481198) panicked at crates/core/src/db.rs:5441:9:
+assertion `left == right` failed: 升级后应当到最新版本
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v12_database_adds_db_connections stdout ----
+
+thread 'db::tests::upgrades_v12_database_adds_db_connections' (481219) panicked at crates/core/src/db.rs:7303:9:
+assertion `left == right` failed: v12 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v16_database_adds_db_origins_and_bindings stdout ----
+
+thread 'db::tests::upgrades_v16_database_adds_db_origins_and_bindings' (481224) panicked at crates/core/src/db.rs:8166:9:
+assertion `left == right` failed: v16 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data stdout ----
+
+thread 'db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data' (481223) panicked at crates/core/src/db.rs:8111:9:
+assertion `left == right` failed: v15 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v18_database_adds_docker_notes stdout ----
+
+thread 'db::tests::upgrades_v18_database_adds_docker_notes' (481242) panicked at crates/core/src/db.rs:6752:9:
+assertion `left == right` failed: v18 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v17_database_adds_api_keys stdout ----
+
+thread 'db::tests::upgrades_v17_database_adds_api_keys' (481241) panicked at crates/core/src/db.rs:8831:9:
+assertion `left == right` failed: v17 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v19_database_adds_docker_registries stdout ----
+
+thread 'db::tests::upgrades_v19_database_adds_docker_registries' (481243) panicked at crates/core/src/db.rs:6823:9:
+assertion `left == right` failed: v19 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v8_database_and_keeps_users_sessions stdout ----
+
+thread 'db::tests::upgrades_v8_database_and_keeps_users_sessions' (481246) panicked at crates/core/src/db.rs:6474:9:
+assertion `left == right` failed: v8 库应当被补到 v20
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v6_database_and_keeps_rows stdout ----
+
+thread 'db::tests::upgrades_v6_database_and_keeps_rows' (481244) panicked at crates/core/src/db.rs:6027:9:
+assertion `left == right` failed: 升级后应当到最新版本（v6 库一路补到 v20）
+  left: 21
+ right: 20
+
+---- db::tests::upgrades_v7_database_and_keeps_rows stdout ----
+
+thread 'db::tests::upgrades_v7_database_and_keeps_rows' (481245) panicked at crates/core/src/db.rs:6229:9:
+assertion `left == right` failed: 升级后应当到 v20
+  left: 21
+ right: 20
+
+---- db::tests::concurrent_open_upgrades_v8_database_once stdout ----
+
+thread 'db::tests::concurrent_open_upgrades_v8_database_once' (481042) panicked at crates/core/src/db.rs:7746:9:
+6 轮里红了 6 轮：
+第 0 轮 user_version = 21，应为 20
+第 1 轮 user_version = 21，应为 20
+第 2 轮 user_version = 21，应为 20
+第 3 轮 user_version = 21，应为 20
+第 4 轮 user_version = 21，应为 20
+第 5 轮 user_version = 21，应为 20
+
+---- db::tests::concurrent_open_of_fresh_database_migrates_once stdout ----
+
+thread 'db::tests::concurrent_open_of_fresh_database_migrates_once' (481033) panicked at crates/core/src/db.rs:7671:9:
+10 轮里红了 10 轮：
+第 0 轮 user_version = 21，应为 20
+第 1 轮 user_version = 21，应为 20
+第 2 轮 user_version = 21，应为 20
+第 3 轮 user_version = 21，应为 20
+第 4 轮 user_version = 21，应为 20
+第 5 轮 user_version = 21，应为 20
+第 6 轮 user_version = 21，应为 20
+第 7 轮 user_version = 21，应为 20
+第 8 轮 user_version = 21，应为 20
+第 9 轮 user_version = 21，应为 20
+
+
+failures:
+    db::tests::concurrent_open_of_fresh_database_migrates_once
+    db::tests::concurrent_open_upgrades_v8_database_once
+    db::tests::fresh_database_has_agent_tables
+    db::tests::fresh_database_has_alert_tables_with_last_resolved_at
+    db::tests::fresh_database_has_certificates_table
+    db::tests::fresh_database_has_docker_image_notes_table
+    db::tests::fresh_database_has_host_snapshots_table
+    db::tests::fresh_database_has_totp_and_last_seen_columns
+    db::tests::fresh_database_is_at_latest_version
+    db::tests::upgrades_existing_v2_database
+    db::tests::upgrades_v11_database_and_keeps_rows
+    db::tests::upgrades_v12_database_adds_db_connections
+    db::tests::upgrades_v13_database_adds_metric_io_columns
+    db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics
+    db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data
+    db::tests::upgrades_v16_database_adds_db_origins_and_bindings
+    db::tests::upgrades_v17_database_adds_api_keys
+    db::tests::upgrades_v18_database_adds_docker_notes
+    db::tests::upgrades_v19_database_adds_docker_registries
+    db::tests::upgrades_v6_database_and_keeps_rows
+    db::tests::upgrades_v7_database_and_keeps_rows
+    db::tests::upgrades_v8_database_and_keeps_users_sessions
+
+test result: FAILED. 181 passed; 22 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+
+error: test failed, to rerun pass `-p panel-core --lib`
+失败 22 个：db::tests::concurrent_open_of_fresh_database_migrates_once, db::tests::concurrent_open_upgrades_v8_database_once, db::tests::fresh_database_has_agent_tables, db::tests::fresh_database_has_alert_tables_with_last_resolved_at, db::tests::fresh_database_has_certificates_table, db::tests::fresh_database_has_docker_image_notes_table, db::tests::fresh_database_has_host_snapshots_table, db::tests::fresh_database_has_totp_and_last_seen_columns, db::tests::fresh_database_is_at_latest_version, db::tests::upgrades_existing_v2_database, db::tests::upgrades_v11_database_and_keeps_rows, db::tests::upgrades_v12_database_adds_db_connections, db::tests::upgrades_v13_database_adds_metric_io_columns, db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics, db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data, db::tests::upgrades_v16_database_adds_db_origins_and_bindings, db::tests::upgrades_v17_database_adds_api_keys, db::tests::upgrades_v18_database_adds_docker_notes, db::tests::upgrades_v19_database_adds_docker_registries, db::tests::upgrades_v6_database_and_keeps_rows, db::tests::upgrades_v7_database_and_keeps_rows, db::tests::upgrades_v8_database_and_keeps_users_sessions

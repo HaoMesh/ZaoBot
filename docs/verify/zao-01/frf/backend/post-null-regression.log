@@ -1,0 +1,90 @@
+ZAO-01V post-null backend gates 2026-12-11T00:07:21+08:00
+
+锁已获取：test -p panel-server
+本次同步有 7 个文件内容变化
+  .playwright-cli/page-2026-12-10T16-04-30-483Z.yml
+  .playwright-cli/page-2026-12-10T16-05-05-191Z.yml
+  .playwright-cli/page-2026-12-10T16-05-53-777Z.yml
+  .playwright-cli/page-2026-12-10T16-06-32-776Z.yml
+  docs/verify/zao-01/browser-bot-manager-375.png
+  docs/verify/zao-01/frf/backend/null-patch-regression.log
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+镜像同步：1074 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.69s
+  … test 2.007s
+  … test 4.020s
+  … test 6.039s
+  … test 8.047s
+  … test 10.056s
+  … test 12.071s
+  … test 14.083s
+  … test 16.095s
+  … test 18.107s
+  … test 20.120s
+  … test 22.126s
+  … test 24.132s
+  … test 26.139s
+  … test 28.148s
+  … test 30.160s
+  … test 32.171s
+  … test 34.179s
+  … test 36.192s
+  … test 38.201s
+  … test 40.207s
+  … test 42.213s
+  … test 44.217s
+Read from remote host 192.168.5.105: Connection reset by peer
+client_loop: send disconnect: Connection reset by peer
+全部通过，共 0 个测试
+等待构建锁：test -p panel-server 已运行 123s
+锁已获取：test -p panel-core
+本次同步有 2 个文件内容变化
+  .playwright-cli/console-2026-12-10T15-55-24-203Z.log
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+镜像同步：1074 个文件，清理 0 个陈旧文件
+  [sync] 通过  1.09s
+  … test 2.008s
+  … test 4.013s
+  [test] 通过  4.23s
+  test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 204 个测试
+锁已获取：test -p panel-agent
+本次同步有 2 个文件内容变化
+  .playwright-cli/console-2026-12-10T15-55-24-203Z.log
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+镜像同步：1074 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.68s
+  [test] 通过  0.92s
+  test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 41 个测试
+锁已获取：clippy -p panel-core -p panel-server -p panel-agent
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+镜像同步：1074 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.67s
+  … clippy 2.004s
+  … clippy 4.008s
+  … clippy 6.012s
+  … clippy 8.016s
+  … clippy 10.020s
+  … clippy 12.024s
+  … clippy 14.028s
+  … clippy 16.032s
+  … clippy 18.036s
+  … clippy 20.040s
+  … clippy 22.044s
+  … clippy 24.048s
+  … clippy 26.052s
+  [clippy] 通过  26.51s
+clippy 通过  26.5s
+锁已获取：fmt-check
+本次同步有 2 个文件内容变化
+  .playwright-cli/console-2026-12-10T15-55-24-203Z.log
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+镜像同步：1074 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.68s
+  … fmt-check 2.004s
+  [fmt-check] 通过  2.67s
+fmt-check 通过  2.7s

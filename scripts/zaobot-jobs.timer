@@ -1,0 +1,12 @@
+[Unit]
+Description=ZaoBot scheduled jobs tick timer
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Persistent=false
+Unit=zaobot-jobs.service
+
+[Install]
+WantedBy=timers.target

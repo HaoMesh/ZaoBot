@@ -1,0 +1,37 @@
+# 修改 SSH 端口。
+#
+# danger: true——端口一改，正在使用的连接会在下次断开后失效；用户必须
+# 先知道新端口是什么。执行顺序是硬约束：
+#   1. 在运行中的 ufw / firewalld 放行新端口（没有防火墙就跳过）
+#   2. 写 sshd 配置 → sshd -t → reload（不 restart）
+#   3. ss -ltn 确认新端口真的在听；否则恢复备份并 reload 旧配置
+# 旧端口的防火墙放行规则**不删除**——删掉它等于在回滚场景里少一条退路。
+#
+# ADR-057：真实执行前先快照 sshd 配置并挂 N 秒自动回滚定时器。期间没有新的
+# 面板/SSH 登录，定时器会恢复快照并 reload；有人登录则视为确认。
+id: ssh_port_set
+name: 修改 SSH 端口
+description: 先放行防火墙、再改 sshd、reload 后用 ss -ltn 确认；新端口没在听会自动回滚，旧端口放行规则保留。
+category: 安全
+danger: true
+params:
+  - name: port
+    label: 新端口
+    kind: int
+    required: true
+    placeholder: 2222
+    help: 22 或 1024-65535；1-1023 是系统端口，不接受
+  - name: revert_after_secs
+    label: 自动回滚等待
+    kind: int
+    default: 600
+    help: 60-3600 秒；期间没有新的面板/SSH 登录将自动回滚本次变更
+steps:
+  - id: set_port
+    name: 切换端口
+    action: ssh_port_set
+    args:
+      port: "{{ params.port }}"
+      revert_after_secs: "{{ params.revert_after_secs }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 180

@@ -1,0 +1,54 @@
+# 强制结束进程（SIGKILL）。
+#
+# 比起 process_terminate，SIGKILL 不可被忽略，未保存的数据会直接丢失；
+# 服务不会自动重启。身份与保护规则与 terminate 相同：发信号前重读
+# /proc/<pid>/stat 逐项比对，pidfd_open → 复核 → pidfd_send_signal；
+# 非 Linux 或 pidfd 不可用时失败关闭，不退回裸 kill。
+id: process_kill
+name: 强制结束进程
+description: 向指定进程发送 SIGKILL，立即强制结束；未保存的数据会丢失，服务不会自动重启。真实执行需要当前密码。
+category: 进程
+danger: true
+reauth: true
+params:
+  - name: pid
+    label: 进程 PID
+    kind: int
+    required: true
+    placeholder: "12345"
+    help: "必须来自进程列表的 PID（2 及以上）；不接受 0/1/负数/列表/进程组"
+  - name: name
+    label: 进程名（comm）
+    kind: string
+    required: true
+    placeholder: sleep
+    help: "Linux comm 精确值，最多 64 个字符，不能有控制字符或首尾空白"
+  - name: start_ticks
+    label: 启动 tick
+    kind: int
+    required: true
+    help: "进程列表接口返回的 start_ticks（/proc/<pid>/stat 第 22 字段），用于防 PID 复用"
+  - name: start_time
+    label: 启动时间（epoch 秒）
+    kind: int
+    required: true
+    help: "由 btime 与 start_ticks 计算的启动时间，与 start_ticks 一起核对身份"
+  - name: confirm
+    label: 确认（PID:comm）
+    kind: string
+    required: true
+    sensitive: true
+    placeholder: "12345:sleep"
+    help: "必须精确输入 PID:进程名（含冒号与空格，大小写敏感）；该值不进审计明文"
+steps:
+  - id: control
+    name: 发送 SIGKILL
+    action: process_control
+    args:
+      pid: "{{ params.pid }}"
+      name: "{{ params.name }}"
+      start_ticks: "{{ params.start_ticks }}"
+      start_time: "{{ params.start_time }}"
+      confirm: "{{ params.confirm }}"
+      op: kill
+    timeout_secs: 10

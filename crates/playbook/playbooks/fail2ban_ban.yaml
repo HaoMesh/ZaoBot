@@ -1,0 +1,29 @@
+# 手动封禁一个 IP（WAF 拦截日志的「一键封禁」用它）。
+#
+# danger: true——封错 IP 会把正常访客挡在门外；动作层只接受合法 IP。
+id: fail2ban_ban
+name: fail2ban 封禁 IP
+description: 把指定 IP 加入 zaobot-sshd 或 zaobot-waf 的封禁列表（fail2ban-client set ... banip）。
+category: 安全
+danger: true
+params:
+  - name: jail
+    label: 防护对象
+    kind: string
+    required: true
+    placeholder: waf
+    help: sshd 或 waf
+  - name: ip
+    label: IP 地址
+    kind: string
+    required: true
+    placeholder: 203.0.113.9
+    help: IPv4 或 IPv6
+steps:
+  - id: ban
+    name: 封禁 IP
+    action: f2b_ban
+    args:
+      jail: "{{ params.jail }}"
+      ip: "{{ params.ip }}"
+    timeout_secs: 60

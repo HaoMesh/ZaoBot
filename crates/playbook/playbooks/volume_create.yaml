@@ -1,0 +1,24 @@
+# 创建一个命名数据卷。
+#
+# 低风险：docker volume create 是幂等的——同名卷已存在时返回该卷，不删数据。
+# argv 固定为 `docker volume create <name>`，不接受任何额外 flags；
+# 名字在动作层按 VolumeName 校验。
+id: volume_create
+name: 创建数据卷
+description: 创建一个命名数据卷；同名卷已存在时 docker 直接返回该卷（幂等）。
+category: 容器
+danger: false
+params:
+  - name: name
+    label: 卷名
+    kind: string
+    required: true
+    placeholder: app_data
+    help: 只接受字母数字与 _ . -；动作层按 VolumeName 校验
+steps:
+  - id: create
+    name: 创建数据卷
+    action: volume_create
+    args:
+      name: "{{ params.name }}"
+    timeout_secs: 120

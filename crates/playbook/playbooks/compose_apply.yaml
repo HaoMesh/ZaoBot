@@ -1,0 +1,99 @@
+# 部署一个 compose 项目：写文件 → 拉镜像 → 启动。
+#
+# **没有 rollback，这是与建站剧本相反的取舍。**
+#
+# 第 3、4 步失败时，「删掉刚写的 compose.yaml」看起来像回滚，实际不是：
+# 已经拉下来的镜像、可能已经起来的容器不会因为文件消失而不存在，反而
+# 让「它是从哪来的」无从追溯。所以失败时只报告「文件已写入，容器可能
+# 部分启动」，由人决定要不要执行 compose_down。剧本的 rollback 在这里
+# 帮不上忙——它只能删文件，删不掉已经发生的 docker 状态。
+#
+# 文件路径由引擎注入的 `zaobot.compose_root` 拼出，前端只传项目名与内容。
+# `{{ zaobot.compose_root }}` 未注入时（M14-03 之前的生产路径）整步安全失败。
+id: compose_apply
+name: 部署 Compose 项目
+description: 把一份 compose.yaml 写到面板目录并启动；失败时不回滚，只报告已写入的文件。
+category: 容器
+danger: false
+params:
+  - name: project
+    label: 项目名
+    kind: string
+    required: true
+    placeholder: myapp
+    help: 只接受小写字母/数字/下划线/连字符；动作层按 ProjectName 校验
+  - name: file_content
+    label: compose 内容
+    kind: string
+    required: true
+    help: compose.yaml 原文，不能为空
+  # 快速部署的环境文件：与 compose.yaml 一起写进 <compose_root>/<project>/.env，
+  # 权限 0600。sensitive: true 让引擎在 runs.params、审计、报告与 SSE 里
+  # 一律替换为 <redacted>。留空 = 不写 .env。
+  - name: env_content
+    label: .env 内容
+    kind: string
+    required: false
+    default: ""
+    sensitive: true
+    help: 可选。写入项目目录下的 .env（0600）；内容不会出现在报告、运行记录或审计里
+steps:
+  # C2b A 方案：写盘前的唯一强制边界。只读动作，预演也真的执行；
+  # 失败时后面的 mkdir_p / file_write / docker 一步都不会跑，项目目录都不会建。
+  # 报告只含服务名与字段路径，不回显 compose / .env 内容。
+  - id: check_content
+    name: 检查 compose 内容
+    action: compose_check
+    args:
+      project_root: "{{ zaobot.compose_root }}/{{ params.project }}"
+      compose: "{{ params.file_content }}"
+      env: "{{ params.env_content }}"
+
+  # 只读前置检查：同名项目若不是面板自己的（工作目录标签不在本项目目录下），
+  # 在写目录与文件之前就拒绝。ADR-015 决策三：面板不接管外部项目。
+  - id: check_owned
+    name: 检查同名外部项目
+    action: compose_owned
+    args:
+      project: "{{ params.project }}"
+      file: "{{ zaobot.compose_root }}/{{ params.project }}/compose.yaml"
+
+  - id: ensure_dir
+    name: 创建项目目录
+    action: mkdir_p
+    args:
+      path: "{{ zaobot.compose_root }}/{{ params.project }}"
+
+  - id: write_file
+    name: 写入 compose.yaml
+    action: file_write
+    args:
+      path: "{{ zaobot.compose_root }}/{{ params.project }}/compose.yaml"
+      mode: "0644"
+      content: "{{ params.file_content }}"
+    # 刻意没有 rollback：见文件头。删文件不会撤销已经发生的 pull / up。
+
+  # env_content 为空时动作直接跳过（不创建空 .env）；预演只显示
+  # 「将写入 .env（内容不展示）」，内容本身不进报告。
+  - id: write_env
+    name: 写入 .env
+    action: env_write
+    args:
+      path: "{{ zaobot.compose_root }}/{{ params.project }}/.env"
+      content: "{{ params.env_content }}"
+
+  - id: pull
+    name: 拉取镜像
+    action: compose_pull
+    args:
+      project: "{{ params.project }}"
+      file: "{{ zaobot.compose_root }}/{{ params.project }}/compose.yaml"
+    timeout_secs: 600
+
+  - id: up
+    name: 启动项目
+    action: compose_up
+    args:
+      project: "{{ params.project }}"
+      file: "{{ zaobot.compose_root }}/{{ params.project }}/compose.yaml"
+    timeout_secs: 600

@@ -1,0 +1,99 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/llm",
+    "crates/core",
+    "crates/tools",
+    "crates/bot",
+    "crates/playbook",
+    "crates/appstore",
+    "crates/waf",
+    "crates/discover",
+    "crates/dbadmin",
+    "crates/docker",
+    "crates/files",
+    "crates/sites",
+    "crates/backup",
+    "crates/server",
+    "crates/cli",
+    "crates/editor-wasm",
+]
+
+[workspace.package]
+version = "1.11.4"
+edition = "2024"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = [
+    "json",
+    "stream",
+    "rustls-tls",
+    "gzip",
+] }
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "macros",
+    "sync",
+    "time",
+    "net",
+    "signal",
+    "process",
+    "io-util",
+    "fs",
+] }
+futures-util = "0.3"
+tokio-util = { version = "0.7", features = ["io"] }
+thiserror = "2"
+tracing = "0.1"
+bytes = "1"
+async-trait = "0.1"
+tokio-tungstenite = "0.29"
+
+axum = { version = "0.8", features = ["ws"] }
+axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-ring"] }
+portable-pty = "0.9"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace", "compression-gzip", "catch-panic"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+argon2 = "0.5"
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+rust-embed = { version = "8", features = ["include-exclude", "compression"] }
+clap = { version = "4", features = ["derive", "env"] }
+sysinfo = "0.40"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+schemars = { version = "1", features = ["derive"] }
+aes-gcm = { version = "0.10", features = ["stream"] }
+zeroize = "1.9"
+rpassword = "7.5.5"
+hmac = "0.12"
+sha1 = "0.10"
+serde_yaml = "0.9"
+libc = "0.2"
+zaobot-llm = { path = "crates/llm" }
+zaobot-core = { path = "crates/core" }
+zaobot-tools = { path = "crates/tools" }
+zaobot-bot = { path = "crates/bot" }
+zaobot-playbook = { path = "crates/playbook" }
+zaobot-appstore = { path = "crates/appstore" }
+zaobot-discover = { path = "crates/discover" }
+zaobot-dbadmin = { path = "crates/dbadmin" }
+zaobot-sites = { path = "crates/sites" }
+zaobot-docker = { path = "crates/docker" }
+zaobot-files = { path = "crates/files" }
+zaobot-backup = { path = "crates/backup" }
+zaobot-server = { path = "crates/server" }
+
+# R-17b：仅构建配置，目标 stripped ≤ 17.5 MiB。不改功能/依赖/API。
+# panic="unwind" 显式保留 CatchPanicLayer 语义；strip="symbols" 让产物默认已剥离。
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = "symbols"

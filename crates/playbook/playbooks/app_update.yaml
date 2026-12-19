@@ -1,0 +1,35 @@
+# 更新一个已安装的应用实例（B-08）。
+#
+# 与 app_deploy 的分界线：**更新不重新渲染、不重新输入口令**。动作直接复用
+# 实例目录里 app_deploy 写下的 compose.yaml 与 .env，只执行 compose pull
+# 与 compose up -d：拉取当前固定 tag 并重建容器，命名卷保留，文件不改写。
+#
+# 想换 catalog 版本（例如升级 tag）或改参数，要到 app_deploy 的 redeploy；
+# 想彻底重来用 app_destroy。单步、danger: false：只拉镜像与重建容器，不写文件、不删数据。
+id: app_update
+name: 更新应用
+description: 拉取实例当前固定 tag 并重建容器（不重写 .env/compose，保留数据），并按 manifest 做健康检查。
+category: 应用
+danger: false
+params:
+  - name: app
+    label: 应用
+    kind: string
+    required: true
+    placeholder: redis
+    help: catalog 里的应用 id（redis / postgres / uptime-kuma / whoami）
+  - name: instance
+    label: 实例名
+    kind: string
+    default: ""
+    help: 留空 = 应用 id；必须是已安装的实例名
+steps:
+  - id: update
+    name: 更新 {{ params.instance }}
+    action: app_update
+    args:
+      app: "{{ params.app }}"
+      instance: "{{ params.instance }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    # 拉取固定 tag 可能很慢；动作内部 pull/up 各给 600s。
+    timeout_secs: 900

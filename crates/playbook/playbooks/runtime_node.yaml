@@ -1,0 +1,32 @@
+# 受控运行时安装：Node（固定版本，nvm 方式的受控替代，ADR-025 §1.5）。
+#
+# 不安装系统包，也不执行 nvm 的远程安装脚本。改为从 Node 官方分发站下载
+# 固定版本的 Linux x64 tarball，按代码里提交的 sha256 校验后解包到
+# `<data_dir>/runtimes/node/<version>/`，不写 /usr/local。
+#
+# `version` 必须来自固定清单（22.11.0 / 20.18.1）；面板不从远端解析版本。
+# 下载走 curl，但只是「下载文件」，没有 `curl | bash`。
+#
+# `danger: true`：会拉取网络并新增托管文件；失败不自动删除/卸载。
+id: runtime_node
+name: 安装 Node（固定版本）
+description: 下载 Node 官方 Linux x64 tarball，校验官方 sha256 后解包到数据目录；不写 /usr/local，不执行 nvm 安装脚本。
+category: 运行时
+danger: true
+params:
+  - name: version
+    label: Node 版本
+    kind: string
+    required: true
+    default: "22.11.0"
+    help: "固定清单：22.11.0 / 20.18.1（Node 官方 SHASUMS256.txt）；面板不从远端解析版本"
+steps:
+  - id: install
+    name: 下载、校验并解包 Node
+    action: runtime_install
+    args:
+      runtime: node
+      version: "{{ params.version }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    # 下载在动作内单独限 600s；解包与验证另有更短的单命令超时。
+    timeout_secs: 900

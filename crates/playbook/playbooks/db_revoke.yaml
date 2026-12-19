@@ -1,0 +1,48 @@
+# 数据库：撤权。收回权限不删数据，不标记 danger。
+id: db_revoke
+name: 撤销数据库权限
+description: 收回数据库用户在某个库上的指定权限（MySQL / PostgreSQL）。不会删除库或用户。
+category: 数据库
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 psql（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: user
+    label: 用户
+    required: true
+    placeholder: appuser
+  - name: host
+    label: 用户的主机部分
+    kind: choice
+    options: [localhost, loopback, "::1", any]
+    default: localhost
+    help: MySQL 用；::1 是 IPv6 回环；PostgreSQL 没有 user@host，此参数会被忽略
+  - name: database
+    label: 库名
+    required: true
+    placeholder: mydb
+  - name: privileges
+    label: 要收回的权限
+    required: true
+    default: all
+    placeholder: select,insert
+    help: 逗号分隔：all / select / insert / update / delete / create / drop / index / alter / references
+steps:
+  - id: revoke
+    name: 撤销权限
+    action: db_revoke
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      user: "{{ params.user }}"
+      host: "{{ params.host }}"
+      database: "{{ params.database }}"
+      privileges: "{{ params.privileges }}"

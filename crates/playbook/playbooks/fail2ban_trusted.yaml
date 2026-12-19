@@ -1,0 +1,30 @@
+# 管理面板自有的 fail2ban 放行列表（ignoreip）。
+#
+# 这不是 SSH 访问白名单：列出的 IP/CIDR 只是不被 fail2ban 封禁，sshd 仍按
+# 自己的规则认证。文件写在 <data_dir>/fail2ban/trusted-ips，每行一个 IP 或
+# CIDR，最多 50 条，权限 0600；空列表表示清空。
+# 保存后会重写当前已启用的 zaobot-sshd / zaobot-waf（沿用各自已有的阈值），
+# 再 reload fail2ban，让新的 ignoreip 立即生效。
+id: fail2ban_trusted
+name: fail2ban 放行 IP
+description: 维护 fail2ban 的 ignoreip 放行列表（IP/CIDR，最多 50 条）；保存后重写已启用的 zaobot jail 并 reload，使新列表立即生效。
+category: 安全
+danger: false
+# 放行 IP 等于缩小防爆破覆盖范围；动作 fail2ban_trusted_ips 也在
+# ACTION_REAUTH 里，这里显式写出让意图可见（C2b）。
+reauth: true
+params:
+  - name: ips
+    label: 放行 IP / CIDR
+    kind: string
+    required: false
+    placeholder: "203.0.113.9"
+    help: 每行一个 IP 或 CIDR（也可用逗号分隔），最多 50 条；留空表示清空列表
+steps:
+  - id: trusted
+    name: 更新放行列表
+    action: fail2ban_trusted_ips
+    args:
+      ips: "{{ params.ips }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 180

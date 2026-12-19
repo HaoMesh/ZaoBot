@@ -1,0 +1,35 @@
+# 启动一个已安装的应用实例（B-07）。
+#
+# 与 app_deploy 的分界线：**启停不重新渲染、不重新输入口令**。动作直接复用
+# 实例目录里 app_deploy 写下的 compose.yaml 与 .env，只执行 compose up -d；
+# 文件内容与 mtime 都不变（单元测试与冒烟逐字节核对）。
+#
+# 换 compose 模板 / 改参数要到 app_deploy 的 redeploy；想彻底重来用 app_destroy。
+# 单步、danger: false：只启动容器，不写文件、不删数据。
+id: app_start
+name: 启动应用
+description: 用实例现有的 compose.yaml 启动容器（不重写 .env/compose），并按 manifest 做健康检查。
+category: 应用
+danger: false
+params:
+  - name: app
+    label: 应用
+    kind: string
+    required: true
+    placeholder: redis
+    help: catalog 里的应用 id（redis / postgres / uptime-kuma / whoami）
+  - name: instance
+    label: 实例名
+    kind: string
+    default: ""
+    help: 留空 = 应用 id；必须是已安装的实例名
+steps:
+  - id: start
+    name: 启动 {{ params.instance }}
+    action: app_start
+    args:
+      app: "{{ params.app }}"
+      instance: "{{ params.instance }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    # 健康检查在动作里最多等 manifest 声明的 timeout_secs（whoami 为 120s）。
+    timeout_secs: 900

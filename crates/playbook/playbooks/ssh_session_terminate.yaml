@@ -1,0 +1,28 @@
+# 终止一个当前登录的 SSH/终端会话。
+#
+# danger: true——踢掉会话可能让管理员自己（或正在排障的同事）掉线。
+# 动作层会先用固定 argv 的 `who -u --ips` 重新确认 tty 仍在当前会话列表，
+# 再优先 loginctl、失败回退 pkill -TERM；不自动 -KILL，也不自动封禁来源 IP。
+#
+# 为什么不提供 rollback 步骤：被终止的会话无法在剧本层恢复，重新登录
+# 由用户自己完成；把「重新建立会话」写成步骤只会制造伪回滚。
+id: ssh_session_terminate
+name: 终止 SSH 会话
+description: 立即终止一个当前登录的 SSH/终端会话；不改 SSH 配置、不封禁来源 IP。
+category: 安全
+danger: true
+reauth: true
+params:
+  - name: tty
+    label: 终端
+    kind: string
+    required: true
+    help: 当前登录会话的终端名，例如 pts/0 或 tty1
+    placeholder: pts/0
+steps:
+  - id: terminate
+    name: 终止会话
+    action: ssh_session_terminate
+    args:
+      tty: "{{ params.tty }}"
+    timeout_secs: 30

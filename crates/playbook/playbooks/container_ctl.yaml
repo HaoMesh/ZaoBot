@@ -1,0 +1,32 @@
+# 启停 / 暂停一个已有容器。
+#
+# 可逆状态切换（ADR-015 决策二第一档）：停错了再启动就是，所以
+# danger: false，不需要二次确认。
+#
+# 参数叫 name（给人看的「容器名」），动作层要求 container；映射在 args 里做。
+id: container_ctl
+name: 容器启停
+description: 对已有容器执行 start / stop / restart / pause / unpause，完成后报告当前状态。
+category: 容器
+danger: false
+params:
+  - name: name
+    label: 容器名
+    kind: string
+    required: true
+    placeholder: nginx
+    help: 容器名或 ID，只接受字母数字与 _ . -
+  - name: verb
+    label: 操作
+    kind: string
+    required: true
+    placeholder: restart
+    help: start / stop / restart / pause / unpause 之一；动作层会再校验
+steps:
+  - id: ctl
+    name: 执行 {{ params.verb }}
+    action: docker_ctl
+    args:
+      container: "{{ params.name }}"
+      verb: "{{ params.verb }}"
+    timeout_secs: 180

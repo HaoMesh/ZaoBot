@@ -1,0 +1,145 @@
+# 启用站点：查配置 → 建目录 → 软链 → 校验 → 重载 → 验证。
+#
+# 存在的理由是**「配置已经在盘上了」这个场景**。`site_create` 是复合动作：
+# 它先 file_write 一份新配置，再启用。拿它去启用一个导入的站，等于把宿主带过来的
+# 那份内容整个覆盖掉——证书路径、snippet include、宝塔的标记全没了，而那些
+# 恰恰是改一下就会让站点下线的东西（ADR-011 决策二）。
+#
+# 这个剧本只做一件事：把 sites-available 里已经存在的文件接到 sites-enabled 下。
+# **它不写配置内容**。要改内容用「新建站点」（同名 upsert）或编辑。
+#
+# 与 `site_create` 的后半段（enable → test → reload）保持完全一致：两者指向同一类
+# 目标状态，行为必须一致，否则「新建的站」和「导入后启用的站」会以两种方式生效。
+id: site_enable
+name: 启用站点
+description: |
+  给一个已存在的站点配置建 sites-enabled 软链并重载 nginx。
+  用于「导入后启用」和「手工停用后重新启用」。
+  不改配置内容——要改内容用「新建站点」（它会 upsert）。
+category: 站点
+# 没纳管 nginx 时，建出来的软链不会被任何进程读到：执行成功但站点没上线，
+# 这种「成功」比直接拒绝更糟（与 site_create 同一个理由）。
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 必须是 sites-available 里已存在的那个配置文件名
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+  # 参数名叫 nginx_unit 而不是 unit：剧本里别处（如 service_restart）的 `unit`
+  # 指的是被操作的服务名，这里指的是「载入配置的那个 nginx 进程」。
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+#
+# 六步，每一步的位置都有前置依赖，不要重排：
+#
+#   check_conf  →  配置不在，就别往下走（见该步注释：会建出悬空链）
+#   ensure_dir  →  symlink 不建父目录，目录不在它会直接失败
+#   enable      →  唯一改盘的一步，所以它带 rollback
+#   test        →  必须在 reload 之前：语法错的时候不该让 nginx 去读
+#   reload      →  唯一让链接生效的动作，必须在 test 之后
+#   verify      →  断言的是本剧本的产物，所以 origin: output
+#
+# **没有 check_not_enabled。** 这不是漏了一步，是刻意去掉的（见文件末尾注释）。
+steps:
+  # 配置不存在时建软链，得到的是指向空气的链接：nginx -t 会报 ENOENT，
+  # reload 会失败，而失败的回滚只是把那条坏链删掉——绕一圈什么也没修成，
+  # 用户还得自己去看「为什么配置不在了」。不如第一步就说清楚。
+  - id: check_conf
+    name: 检查配置存在
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      # 用 file 而不是 exists：exists 会放行目录（比如用户把域名写成了
+      # 某个目录名），而 symlink 到目录上不报错、nginx 读到才炸。
+      expect: file
+      # 不写 origin：这是**前提**，不是本剧本的产物。预演也真查——
+      # 前提在预演里放松，等于让预演通过而真跑第一步就失败。
+
+  # symlink 在父目录缺失时直接报错（它不做 mkdir -p）。先建目录，
+  # 顺序反了就是「明明只差一个目录，却报一句创建软链失败」。
+  - id: ensure_dir
+    name: 确保启用目录存在
+    action: mkdir_p
+    args:
+      path: "{{ params.site_root }}/sites-enabled"
+
+  # 唯一改盘的一步。`symlink` 对「已存在」的两种处理都在这里生效：
+  # 目标是软链就覆盖（幂等：新链指向同一个文件），是普通文件就拒绝（不动用户的东西）。
+  - id: enable
+    name: 建立启用链接
+    action: symlink
+    args:
+      target: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      link: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+    # 后面 test / reload 失败时要能把盘面退回执行前。建的是链接，撤的就是链接；
+    # 不碰 sites-available 那份配置——它本来就在，不是这一步造的。
+    #
+    # 边界：如果这条链**执行前就有**（对一个已启用的站重复启用），reload 失败时
+    # 这条回滚会把它删掉，盘面变成「未启用」。此时 nginx 内存里仍是旧配置，
+    # 站还在服务；恢复办法就是再点一次「启用」。前端只在 !enabled 的行上给按钮，
+    # 正常路径不会走到这里——为这一种边缘情况加一次「读旧状态再决定回滚」
+    # 会把剧本变成程序，不值。
+    rollback:
+      action: unlink
+      args:
+        path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+
+  # 不传 conf：走 nginx 编译时指定的主配置。只有被 include 链读到的配置
+  # 才会被检查——这一步验的正是「刚接上的这条链会不会让 nginx 起不来」。
+  # 放在 reload 之前：配置有语法错时不该 reload，否则 reload 失败会留下
+  # 「盘上已启用、进程里没有」的错位状态。
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  # 唯一让软链生效的动作。test 已经保证它能读，这里失败只剩两类原因：
+  # 权限（非 root）、单元名写错（nginx_unit）。
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  # expect: symlink 而不是 exists：普通文件放在 sites-enabled 里也会被 nginx 读到，
+  # 但那种「启用」不是本剧本做的，也不能被 site_delete 的 unlink 正确收回。
+  # 断言类型才等于确认「这一步真的成了」。
+  - id: verify
+    name: 确认已启用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: symlink
+      # 链接是上面 enable 造的。预演里 symlink 只出计划、不落盘，此时断言
+      # 「已启用」必然失败；真跑照常断言。
+      origin: output
+#
+# 为什么没有「检查尚未启用」（`expect: absent`）这一步
+#
+# 一、`symlink` 已经处理了「目标已存在」：软链覆盖（幂等）、普通文件拒绝。
+#     重复启用同一个站的结果是「链接被重建成同样的内容」，没有副作用。
+#     加一道 absent 得到的信息量是零。
+#
+# 二、更关键：写这个剧本时 **ZaoBot 还没有「停用」剧本**。`site_delete` 会把配置
+#     一起删掉，那不是停用。如果这里报「已启用」，用户会陷入死路——想启用被拒，
+#     想停用没入口。报错必须给出路，给不出就别报。
+#
+#     注：`site_disable` 后来补上了（M11-07），现在这个理由不再成立。
+#     但结论不变——理由一（覆盖是幂等的、加 absent 信息量为零）已经足够，
+#     而且 enable/disable 对称之后，「启用」本来就该是幂等的：用户点两次不该报错。
+#
+# 代价（认了）：用户手工把 sites-enabled/foo.conf 指向了别的文件时，
+# `site_enable(foo.com)` 会静默改回指向 sites-available/foo.com.conf。
+# 这与 `site_create` 的既有行为一致，且「用户点的是启用 foo.com」这个意图明确。

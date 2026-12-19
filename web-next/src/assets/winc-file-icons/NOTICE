@@ -1,0 +1,12 @@
+Winc file icons (small variants)
+=================================
+
+Source: https://github.com/DEEIX-AI/Winc
+Path:   crates/winc-app/assets/file-icons/*-small.svg
+Upstream revision: dev (fetched 2026-11-28)
+License: Apache License 2.0
+         https://www.apache.org/licenses/LICENSE-2.0
+
+The 17 SVG files in this directory are copied unmodified from the Winc project.
+They are used here as file-type icons for the ZaoBot file workspace. No Rust
+source code from Winc is included or ported.

@@ -1,0 +1,23 @@
+# ZaoBot 在 RHEL 上要用的 SELinux 文件上下文。
+#
+# 为什么要这一段：面板把站点配置放在 {data_dir}/nginx/sites-available，再软链到
+# /etc/nginx/conf.d。{data_dir} 是 0700 root，而真正读这些文件的是 nginx 进程
+# （httpd_t）。RHEL 默认 Enforcing，路径没打标签时 nginx 一律 AVC 拒绝，
+# 表现为 `nginx -t` 报 Permission denied 或 403/502，跟权限位无关。
+#
+# 应用：.rhel/selinux/zaobot-selinux-setup.sh
+
+# 站点配置文件：让 httpd_t 能读（httpd_config_t 是给 conf 文件用的类型）
+/var/lib/zaobot/nginx(/.*)?              gen_context(system_u:object_r:httpd_config_t,s0)
+
+# 站点根目录 / 静态资源：让 nginx 能读内容
+/var/lib/zaobot/sites(/.*)?              gen_context(system_u:object_r:httpd_sys_content_t,s0)
+/var/lib/zaobot/www(/.*)?                gen_context(system_u:object_r:httpd_sys_content_t,s0)
+
+# 面板块里常见的两个站点根（默认不启用，按实际站点根改后 apply_perms 生效）
+# /var/www(/.*)?                        gen_context(system_u:object_r:httpd_sys_content_t,s0)
+# /opt/sites(/.*)?                      gen_context(system_u:object_r:httpd_sys_content_t,s0)
+
+# 证书：nginx 要读私钥，走 httpd_config_t
+/var/lib/zaobot/tls(/.*)?                gen_context(system_u:object_r:httpd_config_t,s0)
+/var/lib/zaobot/certs(/.*)?              gen_context(system_u:object_r:httpd_config_t,s0)

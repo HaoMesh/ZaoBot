@@ -1,0 +1,115 @@
+npm warn cli npm v12.0.2 does not support Node.js v20.19.2. This version of npm supports the following node versions: `^22.22.2 || ^24.15.0 || >=26.0.0`. You can find the latest version at https://nodejs.org/.
+npm notice run panel-web-next@0.0.0 test
+npm notice run vitest run --run src/lib/agent/store.test.ts src/lib/agent/store-bots.test.ts src/components/agent/bot-memory.test.tsx src/components/agent/agent-chat.test.tsx src/components/agent/agent-dock.test.tsx --reporter=dot
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90m/app/github/Panel/web-next[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 5 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/components/agent/agent-chat.test.tsx.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m95:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1275:32[22m[39m
+[90m [2m❯[22m Module._load node:internal/modules/cjs/loader:[2m1096:12[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1298:19[22m[39m
+[90m [2m❯[22m require node:internal/modules/helpers:[2m182:18[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/components/agent/bot-memory.test.tsx.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m95:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1275:32[22m[39m
+[90m [2m❯[22m Module._load node:internal/modules/cjs/loader:[2m1096:12[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1298:19[22m[39m
+[90m [2m❯[22m require node:internal/modules/helpers:[2m182:18[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/components/agent/agent-dock.test.tsx.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m95:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1275:32[22m[39m
+[90m [2m❯[22m Module._load node:internal/modules/cjs/loader:[2m1096:12[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1298:19[22m[39m
+[90m [2m❯[22m require node:internal/modules/helpers:[2m182:18[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/lib/agent/store.test.ts.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m95:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1275:32[22m[39m
+[90m [2m❯[22m Module._load node:internal/modules/cjs/loader:[2m1096:12[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1298:19[22m[39m
+[90m [2m❯[22m require node:internal/modules/helpers:[2m182:18[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/lib/agent/store-bots.test.ts.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m95:5[22m[39m
+
+[2m Test Files [22m [2mno tests[22m
+[2m      Tests [22m [2mno tests[22m
+[2m     Errors [22m [1m[31m5 errors[39m[22m
+[2m   Start at [22m 01:14:29
+[2m   Duration [22m 517ms
+
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1275:32[22m[39m
+[90m [2m❯[22m Module._load node:internal/modules/cjs/loader:[2m1096:12[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1298:19[22m[39m
+[90m [2m❯[22m require node:internal/modules/helpers:[2m182:18[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1529:14[22m[39m
+[90m [2m❯[22m Module._extensions..js node:internal/modules/cjs/loader:[2m1613:10[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+

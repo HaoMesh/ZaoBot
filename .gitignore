@@ -1,0 +1,39 @@
+# 构建产物
+/target
+**/target
+
+# 运行数据
+/data
+/tmp-*
+*.db
+*.db-wal
+*.db-shm
+master.key
+
+# 本地凭据，绝不入库
+.remote.env
+dev-login-credential.txt
+
+# 本地开发助手配置
+/.claude/
+
+# 编辑器
+.vscode
+.idea
+*.swp
+
+# Python 字节码
+__pycache__/
+*.pyc
+
+# 部署中间产物
+/dist
+
+# 本机开发数据目录
+.dev-data/
+
+# 前端 v2 依赖（构建产物在 crates/server/web/next，需入库）
+/web-next/node_modules/
+
+# 浏览器 worker 的依赖（npm ci 安装）
+/workers/browser/node_modules/

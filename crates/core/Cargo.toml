@@ -1,0 +1,28 @@
+[package]
+name = "zaobot-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+argon2.workspace = true
+rand.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+sysinfo.workspace = true
+aes-gcm.workspace = true
+hmac.workspace = true
+sha1.workspace = true
+libc.workspace = true
+zeroize.workspace = true
+# ZAO-03B: stable `evt_`/`msg_`/`run_` ids use 32-byte unpadded base64url.
+base64 = "0.22"
+
+[features]
+test-support = []

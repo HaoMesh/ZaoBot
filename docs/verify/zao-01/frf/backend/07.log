@@ -1,0 +1,18 @@
+锁已获取：test -p panel-server --filter draft_
+本次同步有 8 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend/06.log
+  docs/verify/zao-01/frf/backend/07.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+  web-next/src/components/app-shell.test.tsx
+  web-next/src/pages/agent/agent.test.tsx
+  web-next/src/pages/agent/index.tsx
+镜像同步：957 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  [test] 通过  3.67s
+  test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 1468 filtered out; finished in 1.46s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 15 个测试

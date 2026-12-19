@@ -1,0 +1,65 @@
+id: postgres
+name: PostgreSQL
+category: database
+version: "19"
+zaobot_min: "0.5.0"
+description: PostgreSQL 19 数据库，数据保存在命名卷。
+icon: database
+kind: docker
+source:
+  type: official
+  name: Docker 官方镜像
+  url: https://hub.docker.com/_/postgres
+params:
+  - key: PORT
+    label: 宿主端口
+    type: port
+    required: true
+    default: 5432
+    help: 只绑定回环地址 127.0.0.1。
+  - key: POSTGRES_PASSWORD
+    label: 数据库口令
+    type: password
+    required: true
+    generate: true
+    min_len: 12
+    max_len: 64
+    help: 至少 12 位；写入实例目录 .env（0600）。
+  - key: POSTGRES_DB
+    label: 数据库名
+    type: text
+    required: false
+    default: postgres
+    max_len: 63
+    charset: alnum_underscore
+  - key: POSTGRES_USER
+    label: 用户名
+    type: text
+    required: false
+    default: postgres
+    max_len: 63
+    charset: alnum_underscore
+compose: |
+  services:
+    postgres:
+      image: postgres:19-alpine
+      restart: unless-stopped
+      environment:
+        POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+        POSTGRES_DB: "${POSTGRES_DB}"
+        POSTGRES_USER: "${POSTGRES_USER}"
+      ports:
+        - "127.0.0.1:${PORT}:5432"
+      volumes:
+        - postgres_data:/var/lib/postgresql
+  volumes:
+    postgres_data:
+volumes:
+  - postgres_data
+ports:
+  - ${PORT}
+healthcheck:
+  type: tcp
+  port: ${PORT}
+  timeout_secs: 120
+notes: 连接信息在实例目录的 .env（权限 0600）；数据在命名卷 <实例名>_postgres_data 中。

@@ -1,0 +1,48 @@
+id: redis
+name: Redis
+category: cache
+version: "8.12"
+zaobot_min: "0.5.0"
+description: 内存键值数据库，开启 AOF 持久化与访问口令。
+icon: database
+kind: docker
+source:
+  type: official
+  name: Docker 官方镜像
+  url: https://hub.docker.com/_/redis
+params:
+  - key: PORT
+    label: 宿主端口
+    type: port
+    required: true
+    default: 6379
+    help: 只绑定回环地址 127.0.0.1，需要外网访问请先建反代站点。
+  - key: REDIS_PASSWORD
+    label: 访问口令
+    type: password
+    required: true
+    generate: true
+    min_len: 12
+    max_len: 64
+    help: 至少 12 位；写入实例目录 .env（0600），不进入报告与审计。
+compose: |
+  services:
+    redis:
+      image: redis:8.12-alpine
+      restart: unless-stopped
+      command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+      ports:
+        - "127.0.0.1:${PORT}:6379"
+      volumes:
+        - redis_data:/data
+  volumes:
+    redis_data:
+volumes:
+  - redis_data
+ports:
+  - ${PORT}
+healthcheck:
+  type: tcp
+  port: ${PORT}
+  timeout_secs: 60
+notes: 口令保存在实例目录的 .env（权限 0600）；数据在命名卷 <实例名>_redis_data 中。

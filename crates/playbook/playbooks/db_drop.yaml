@@ -1,0 +1,31 @@
+# 数据库：删库。不可逆，界面必须二次确认。
+id: db_drop
+name: 删除数据库
+description: 删除本地 MySQL 或 PostgreSQL 上的一个库。库里的数据与表结构全部消失，不可恢复。
+category: 数据库
+danger: true
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 psql（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: database
+    label: 要删除的库
+    required: true
+    placeholder: mydb
+    help: 只允许字母、数字与下划线（PostgreSQL 只接受小写）；删除前请先导出备份
+steps:
+  - id: drop
+    name: 删除数据库
+    action: db_drop
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      database: "{{ params.database }}"

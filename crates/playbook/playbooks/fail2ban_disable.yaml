@@ -1,0 +1,26 @@
+# 停用一套 fail2ban jail。
+#
+# danger: true——停用后这套防护不再封禁新来源，是缩小安全面。
+# 只删对应的 00-zaobot-*.local 文件并 reload；**不 stop 整个 fail2ban**，
+# 其他 jail 继续工作。WAF 的 filter 文件保留，下次启用无需重写。
+id: fail2ban_disable
+name: 停用 fail2ban 防护
+description: 删除 zaobot-sshd 或 zaobot-waf 的 jail 文件并 reload；fail2ban 本体与其他 jail 继续运行。
+category: 安全
+danger: true
+params:
+  - name: jail
+    label: 防护对象
+    kind: string
+    required: true
+    placeholder: sshd
+    help: sshd 或 waf
+steps:
+  - id: disable
+    name: 停用 jail
+    action: f2b_apply
+    args:
+      jail: "{{ params.jail }}"
+      enabled: "false"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 120

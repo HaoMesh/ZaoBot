@@ -1,0 +1,26 @@
+# 删除一个 docker 网络。
+#
+# danger: true——网络被容器占用时 docker 会拒绝；删掉之后容器间的
+# 服务发现会立刻失效，重建同名网络也不会自动接回旧容器。
+# confirm_only: 键入网络名已经复核了删除目标，不再要求当前密码；
+# danger 保持 true，前端仍显示危险标记并二次确认。
+id: network_remove
+name: 删除网络
+description: 删除一个 docker 网络；被容器占用时 docker 拒绝，错误首行原样展示。
+category: 容器
+danger: true
+confirm_only: true
+params:
+  - name: network
+    label: 网络名
+    kind: string
+    required: true
+    placeholder: frontend
+    help: 只接受字母数字与 _ . -；动作层按 NetworkName 校验
+steps:
+  - id: remove
+    name: 删除网络
+    action: network_remove
+    args:
+      network: "{{ params.network }}"
+    timeout_secs: 120

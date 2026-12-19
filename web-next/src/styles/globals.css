@@ -1,0 +1,651 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-variants.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+ * 设计系统 v2：把 docs/前端-设计系统.md 的 v1 token 映射到 shadcn 语义变量。
+ * 原始 token（--bg-app、--ink…）保留 v1 的值与名字；语义变量只做引用，
+ * 因此明暗切换只改原始值，组件里的 bg-background / text-muted-foreground 全部跟随。
+ * 本文件是唯一允许出现十六进制颜色的样式文件。
+ * ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "B612";
+  src: url("../assets/fonts/b612-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B612";
+  src: url("../assets/fonts/b612-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B612 Mono";
+  src: url("../assets/fonts/b612-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B612 Mono";
+  src: url("../assets/fonts/b612-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* 颜色 · 浅色（v1 §2.1） */
+  --bg-app: #F8F9FC;
+  --bg-sheet: #FFFFFF;
+  --bg-sunken: #F1F4F9;
+  --bg-raised: #FFFFFF;
+  --line: #E2E8F0;
+  --line-strong: #7F8FA8;
+  --ink: #1A202C;
+  --ink-2: #4A5568;
+  --ink-3: #63748B;
+  --accent: #3D5CE0;
+  --accent-hover: #364FC7;
+  --accent-press: #2C3FA8;
+  --accent-soft: #EEF1FD;
+  --accent-line: #6B82E0;
+  --on-accent: #FFFFFF;
+  --ok: #15803D;
+  --ok-soft: #F0FDF4;
+  --warn: #B45309;
+  --warn-soft: #FFFBEB;
+  --danger: #B91C1C;
+  --danger-soft: #FEF2F2;
+  --on-danger: #FFFFFF;
+  --tone-muted: #5A6B80;
+  --muted-soft: #F1F5F9;
+  --pending-sheet: #FBF5DD;
+  --pending-line: #E2D49A;
+  /* 终端调色板：xterm/WebGL canvas 需要具体颜色。终端在明暗主题下都保持
+   * 深色，因此只在 :root 定义一套，.dark 直接继承。 */
+  --terminal-bg: #101417;
+  --terminal-fg: #DCE0DB;
+  --terminal-cursor: #8EA6F8;
+  --terminal-selection: #3B4A6680;
+  --terminal-black: #1D2225;
+  --terminal-red: #F0847A;
+  --terminal-green: #5FC08C;
+  --terminal-yellow: #E2AA4F;
+  --terminal-blue: #8EA6F8;
+  --terminal-magenta: #C4A7E7;
+  --terminal-cyan: #93A9B8;
+  --terminal-white: #DCE0DB;
+  --terminal-bright-black: #8E988F;
+  --terminal-bright-red: #FF9B91;
+  --terminal-bright-green: #7FD9A8;
+  --terminal-bright-yellow: #F0C06B;
+  --terminal-bright-blue: #A5C2F4;
+  --terminal-bright-magenta: #D4BCF5;
+  --terminal-bright-cyan: #B0C5D2;
+  --terminal-bright-white: #F3F5F1;
+  /* CodeMirror 主题调色板：编辑器主题由用户显式选择，不跟随明暗变量，
+   * 因此每个主题一套固定 token；源码里只引用变量，不写十六进制。 */
+  --cm-ghl-comment: #6e7781;
+  --cm-ghl-keyword: #cf222e;
+  --cm-ghl-string: #0a3069;
+  --cm-ghl-number: #0550ae;
+  --cm-ghl-function: #8250df;
+  --cm-ghl-type: #116329;
+  --cm-ghl-variable: #953800;
+  --cm-ghl-heading: #0550ae;
+  --cm-ghl-link: #0969da;
+  --cm-ghl-selection: #b6d7ff;
+  --cm-ghd-bg: #0d1117;
+  --cm-ghd-fg: #c9d1d9;
+  --cm-ghd-gutter-bg: #010409;
+  --cm-ghd-gutter-fg: #6e7681;
+  --cm-ghd-selection: #264f78;
+  --cm-ghd-active: #161b22;
+  --cm-ghd-caret: #58a6ff;
+  --cm-od-bg: #282c34;
+  --cm-od-fg: #abb2bf;
+  --cm-od-gutter-bg: #21252b;
+  --cm-od-gutter-fg: #636d83;
+  --cm-od-selection: #3e4451;
+  --cm-od-active: #2c313a;
+  --cm-od-caret: #528bff;
+  --cm-sol-bg: #fdf6e3;
+  --cm-sol-fg: #657b83;
+  --cm-sol-gutter-bg: #eee8d5;
+  --cm-sol-gutter-fg: #93a1a1;
+  --cm-sol-selection: #b5d4e8;
+  --cm-sol-active: #eee8d5;
+  --cm-sol-caret: #268bd2;
+  --cm-sol-comment: #93a1a1;
+  --cm-sol-keyword: #859900;
+  --cm-sol-string: #2aa198;
+  --cm-sol-number: #d33682;
+  --cm-sol-function: #268bd2;
+  --cm-sol-type: #b58900;
+  --cm-sol-variable: #657b83;
+  --cm-sol-heading: #268bd2;
+  --cm-sol-link: #268bd2;
+  --cm-sold-bg: #002b36;
+  --cm-sold-fg: #839496;
+  --cm-sold-gutter-bg: #073642;
+  --cm-sold-gutter-fg: #586e75;
+  --cm-sold-selection: #0b4b5c;
+  --cm-sold-active: #073642;
+  --cm-sold-caret: #b58900;
+  --cm-sold-comment: #586e75;
+  --cm-sold-keyword: #859900;
+  --cm-sold-string: #2aa198;
+  --cm-sold-number: #d33682;
+  --cm-sold-function: #268bd2;
+  --cm-sold-type: #b58900;
+  --cm-sold-variable: #839496;
+  --cm-sold-heading: #268bd2;
+  --cm-sold-link: #268bd2;
+  --cm-mono-bg: #272822;
+  --cm-mono-fg: #f8f8f2;
+  --cm-mono-gutter-bg: #1e1f1c;
+  --cm-mono-gutter-fg: #75715e;
+  --cm-mono-selection: #49483e;
+  --cm-mono-active: #3e3d32;
+  --cm-mono-caret: #f8f8f0;
+  --cm-mono-comment: #75715e;
+  --cm-mono-keyword: #f92672;
+  --cm-mono-string: #e6db74;
+  --cm-mono-number: #ae81ff;
+  --cm-mono-function: #a6e22e;
+  --cm-mono-type: #66d9ef;
+  --cm-mono-variable: #f8f8f2;
+  --cm-mono-heading: #a6e22e;
+  --cm-mono-link: #66d9ef;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 6px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 6px 18px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(61, 92, 224, 0.08);
+  --shadow-overlay: 0 12px 28px rgba(15, 23, 42, 0.10), 0 4px 10px rgba(15, 23, 42, 0.05);
+
+  /* 字体（v1 §3）。CJK 用系统字体栈；自托管 CJK 字体见 VENDOR.md 的说明。 */
+  --font-ui: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-data: "B612", var(--font-ui);
+  --font-code: "B612 Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas,
+    "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+
+  /* shadcn 语义变量（全部引用上面的原始 token） */
+  --background: var(--bg-app);
+  --foreground: var(--ink);
+  --card: var(--bg-sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--bg-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--bg-sunken);
+  --secondary-foreground: var(--ink-2);
+  --muted: var(--bg-sunken);
+  --muted-foreground: var(--ink-3);
+  --accent-ui: var(--accent-soft);
+  --accent-ui-foreground: var(--accent);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--accent);
+  /* 图表系列：CPU accent / 内存 muted / 磁盘 ink-3；不出现红绿（v1 §2.4）。 */
+  --chart-1: var(--accent);
+  --chart-2: var(--tone-muted);
+  --chart-3: var(--ink-3);
+  --chart-4: var(--accent-line);
+  --chart-5: var(--line-strong);
+
+  --sidebar: var(--bg-sheet);
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--accent-soft);
+  --sidebar-accent-foreground: var(--accent);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--accent);
+
+  /* v1 的圆角层级：控件 8、面板 12（v1 §4） */
+  --radius: 12px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  /* 间距与控件高度沿用 v1（§4） */
+  --h-sm: 28px;
+  --h-md: 32px;
+  --h-lg: 36px;
+  --h-touch: 40px;
+  --w-nav: 232px;
+  --w-dock: 380px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 颜色 · 深色（v1 §2.2） */
+  --bg-app: #15191B;
+  --bg-sheet: #1D2225;
+  --bg-sunken: #181C1F;
+  --bg-raised: #252B2F;
+  --line: #32393D;
+  --line-strong: #6B7570;
+  --ink: #DCE0DB;
+  --ink-2: #A8B0AA;
+  --ink-3: #8E988F;
+  --accent: #8EA6F8;
+  --accent-hover: #A5C2F4;
+  --accent-press: #7BA2E6;
+  --accent-soft: #1C2647;
+  --accent-line: #6E86D6;
+  --on-accent: #0C1433;
+  --ok: #5FC08C;
+  --ok-soft: #17301F;
+  --warn: #E2AA4F;
+  --warn-soft: #33280F;
+  --danger: #F0847A;
+  --danger-soft: #3A1B18;
+  --on-danger: #1A1110;
+  --tone-muted: #93A9B8;
+  --muted-soft: #1F2A31;
+  --pending-sheet: #2A2613;
+  --pending-line: #5C5225;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 6px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(142, 166, 248, 0.22);
+  --shadow-overlay: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-ui);
+  --font-mono: var(--font-code);
+  --font-data: var(--font-data);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent-ui);
+  --color-accent-foreground: var(--accent-ui-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-muted-tone: var(--tone-muted);
+  --color-muted-soft: var(--muted-soft);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    height: 100%;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  body {
+    height: 100%;
+    margin: 0;
+    @apply bg-background text-foreground antialiased;
+  }
+
+  #root {
+    height: 100vh;
+  }
+
+  /* 排版表：v1 §3，只使用 400 / 600 / 700 字重。 */
+  h1 {
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  h3,
+  h4 {
+    font-size: 14px;
+    line-height: 1.55;
+    font-weight: 600;
+  }
+
+  /* 仪表数据：B612 + tabular-nums（类名 .num）。 */
+  .num {
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 机器字符串：B612 Mono（类名 .mono）。 */
+  .mono {
+    font-family: var(--font-code);
+  }
+}
+
+/* 页面骨架：导航固定，工作区吃掉剩余宽度。内容区不再限宽——宽屏上留白
+ * 会被误认为布局坏掉；需要阅读宽度的表单自己限制字段宽度，不用整页截断。 */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--w-nav) minmax(0, 1fr);
+  height: 100vh;
+  background: var(--bg-app);
+}
+
+.app-nav {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--bg-sheet);
+  border-right: 1px solid var(--line);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+}
+
+.app-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-workspace {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.app-workspace-inner {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px;
+}
+
+.app-dock {
+  width: var(--w-dock);
+  flex: 0 0 var(--w-dock);
+  border-left: 1px solid var(--line);
+  background: var(--bg-sheet);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1279px) {
+  .app-shell {
+    grid-template-columns: var(--w-nav) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-nav {
+    display: none;
+  }
+  .app-workspace-inner {
+    padding: 16px;
+  }
+}
+
+/* 卡片轻阴影只用于面板；表格/分段容器保持 1px 边框。 */
+.surface {
+  background: var(--bg-sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* 表格宽度策略：桌面不横向滚动，窄屏容器内部滚动。 */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-fixed {
+  width: 100%;
+  min-width: 560px;
+  table-layout: fixed;
+}
+
+/* 状态灯（v1 §6）：形态 + 颜色 + 文字，三者齐全。 */
+.lamp {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+.lamp-ok {
+  background: var(--ok);
+}
+.lamp-off {
+  border: 1px solid var(--ink-3);
+}
+.lamp-unknown {
+  border: 1px solid var(--tone-muted);
+  position: relative;
+}
+.lamp-unknown::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  border-top: 1px solid var(--tone-muted);
+}
+.lamp-deferred {
+  border: 1px dashed var(--tone-muted);
+}
+.lamp-danger {
+  background: var(--danger);
+}
+.lamp-warn {
+  background: var(--warn);
+}
+.lamp-muted {
+  background: var(--tone-muted);
+}
+.lamp-running {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * 现代微交互与动效系统（纯静态 CSS，100% 满足严格 CSP style-src 'self'）
+ * ------------------------------------------------------------------------- */
+@keyframes zaobot-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zaobot-lamp-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 0%, transparent);
+  }
+}
+
+@keyframes zaobot-running-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+.zaobot-enter {
+  animation: zaobot-fade-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lamp-live.lamp-ok {
+  animation: zaobot-lamp-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.lamp-live.lamp-running {
+  animation: zaobot-running-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.zaobot-card-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+  box-shadow: var(--shadow-card);
+}
+
+.zaobot-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: var(--shadow-card-hover);
+}
+
+.zaobot-card-interactive:active {
+  transform: translateY(0);
+}
+
+.zaobot-app-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.zaobot-app-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: transparent;
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.zaobot-app-card[data-status="ok"]::before {
+  background: linear-gradient(90deg, var(--ok), color-mix(in srgb, var(--ok) 35%, transparent));
+}
+
+.zaobot-app-card[data-status="warn"]::before {
+  background: linear-gradient(90deg, var(--warn), color-mix(in srgb, var(--warn) 35%, transparent));
+}
+
+.zaobot-app-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  box-shadow: var(--shadow-card-hover);
+}
+
+.zaobot-app-card:active {
+  transform: translateY(0);
+}
+
+.zaobot-pill {
+  transition:
+    transform 140ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.zaobot-pill:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+.zaobot-pill:active {
+  transform: scale(0.97);
+}
+
+.zaobot-row-hover {
+  transition: background-color 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

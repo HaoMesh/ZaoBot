@@ -1,0 +1,37 @@
+# 数据库：建库。语句固定，库名与字符集都来自受限参数。
+id: db_create
+name: 新建数据库
+description: 在本地 MySQL 或 PostgreSQL 上创建一个库；不提供任意 SQL。
+category: 数据库
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 psql（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: database
+    label: 库名
+    required: true
+    placeholder: mydb
+    help: 只允许字母、数字与下划线，最长 64；PostgreSQL 只接受小写
+  - name: charset
+    label: 字符集
+    kind: choice
+    options: [utf8mb4, utf8mb4_unicode_ci]
+    default: utf8mb4
+    help: utf8mb4_unicode_ci 会写成 utf8mb4 + COLLATE；PostgreSQL 没有字符集概念，该参数会被忽略
+steps:
+  - id: create
+    name: 创建数据库
+    action: db_create
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      database: "{{ params.database }}"
+      charset: "{{ params.charset }}"

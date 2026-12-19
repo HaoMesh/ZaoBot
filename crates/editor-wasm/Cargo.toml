@@ -1,0 +1,22 @@
+[package]
+name = "editor-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Rust/WASM editor core: rope document buffer and syntect line tokens"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ropey = "1.6"
+serde.workspace = true
+# default-fancy = 纯 Rust 的 fancy-regex；不要 onig，它带 C 依赖，wasm32 编译不过。
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+
+# wasm-bindgen / serde-wasm-bindgen 只挂在 wasm32 目标上：普通 `cargo test`
+# 不需要它们，也不会把 JsValue 带进原生测试。
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.6"

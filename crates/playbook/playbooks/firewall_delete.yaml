@@ -1,0 +1,52 @@
+# 删除一条面板创建的放行规则。
+#
+# **按参数完全一致删除，不按编号。** 编号会随规则增删漂移，一次误删就是
+# 删掉别人的规则；ufw 没有注释字段，能表达归属的只有「一模一样的参数」。
+# firewalld 的规则带 comment "zaobot"，所以这里只会删到面板自己建的那条。
+#
+# **SSH 与面板端口的放行规则不能删**（动作层硬拒绝，不可绕过）。
+# zaobot_port 是这道保护的输入：前端从 GET /api/firewall 的 item.zaobot_port
+# 取值传入；不传时只保护 SSH 端口。
+id: firewall_delete
+name: 删除防火墙规则
+description: 删除一条面板创建的放行规则（参数完全一致匹配，不按编号）；SSH 与面板端口的放行规则会被动作层硬拒绝。
+category: 安全
+danger: true
+params:
+  - name: manager
+    label: 防火墙管理器
+    kind: string
+    required: true
+    placeholder: ufw
+    help: 只能是 ufw 或 firewalld，且必须与当前运行的管理器一致
+  - name: port
+    label: 端口
+    kind: int
+    required: true
+    placeholder: 8080
+    help: 1-65535；要删除的规则当初用的就是这个端口
+  - name: protocol
+    label: 协议
+    kind: string
+    default: tcp
+    help: 必须与要删除的规则一致；SSH 保护只对 tcp 生效
+  - name: from
+    label: 来源 CIDR
+    kind: string
+    help: 规则当初带了来源就填同一个 CIDR；不带来源留空
+  - name: zaobot_port
+    label: 面板端口
+    kind: int
+    help: 从 GET /api/firewall 的 item.zaobot_port 取；用于阻止删除面板端口的放行规则
+steps:
+  - id: delete
+    name: 删除放行规则
+    action: firewall_rule
+    args:
+      manager: "{{ params.manager }}"
+      operation: delete
+      port: "{{ params.port }}"
+      protocol: "{{ params.protocol }}"
+      from: "{{ params.from }}"
+      zaobot_port: "{{ params.zaobot_port }}"
+    timeout_secs: 60

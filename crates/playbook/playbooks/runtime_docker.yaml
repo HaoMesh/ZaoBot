@@ -1,0 +1,22 @@
+# 受控运行时安装：Docker 引擎（ADR-025 §1.5 / ADR-021）。
+#
+# Debian/Ubuntu 用发行版仓库的 docker.io（Debian 13 起同时装 docker-cli，CLI 已拆分）；
+# compose 包名随发行版（Debian 13 用 docker-compose，Ubuntu 24.04 用 docker-compose-v2），
+# 标记为可选，仓库里没有时只警告。RHEL 系不代加 Docker 官方仓库，动作会直接给出文档提示。
+# 不写 daemon.json，不启停服务，失败不自动卸载（ADR-021：只装不删）。
+#
+# `danger: true`：会拉取网络、改变系统包集合并启动 daemon（由包自身 postinst 决定）。
+id: runtime_docker
+name: 安装 Docker 引擎
+description: 按代码内置配方安装 Debian/Ubuntu 发行版 Docker（docker.io，Debian 13 另加 docker-cli；compose 包名随发行版）；RHEL 系提示需按官方文档加仓库，不代加。
+category: 运行时
+danger: true
+steps:
+  - id: install
+    name: 安装并验证 Docker
+    action: runtime_install
+    args:
+      runtime: docker
+      data_dir: "{{ zaobot.data_dir }}"
+    # 包管理器安装 + daemon 验证；ADR-021 给 pkg_install 的上限是 900s。
+    timeout_secs: 900

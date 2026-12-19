@@ -1,0 +1,25 @@
+# 停用防火墙。ufw 用 `ufw disable`；firewalld 用
+# `systemctl disable --now firewalld`（ADR-019 决策六：停用即停用，
+# 不只是停这一次会话）。
+#
+# danger: true——界面上必须输入确认词 disable。
+id: firewall_disable
+name: 停用防火墙
+description: 停用当前防火墙。ufw 执行 ufw disable；firewalld 执行 systemctl disable --now firewalld（同时取消开机自启）。
+category: 安全
+danger: true
+params:
+  - name: manager
+    label: 防火墙管理器
+    kind: string
+    required: true
+    placeholder: ufw
+    help: 只能是 ufw 或 firewalld，且必须与当前运行的管理器一致
+steps:
+  - id: disable
+    name: 停用防火墙
+    action: firewall_toggle
+    args:
+      manager: "{{ params.manager }}"
+      enable: "false"
+    timeout_secs: 60

@@ -1,0 +1,42 @@
+v22.14.0
+10.9.2
+
+> panel-web-next@0.0.0 test
+> vitest run --reporter=dot src/pages/bot/assistants.test.tsx
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90m/app/github/Panel/web-next[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /app/github/Panel/web-next/src/pages/bot/assistants.test.tsx.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m105:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.ER9afepi.js:[2m6037:5[22m[39m
+
+[31m[1mCaused by: TypeError[22m: Cannot read properties of undefined (reading 'bind')[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:[2m78:30[22m[39m
+[90m [2m❯[22m Module._compile node:internal/modules/cjs/loader:[2m1554:14[22m[39m
+[90m [2m❯[22m Object..js node:internal/modules/cjs/loader:[2m1706:10[22m[39m
+[90m [2m❯[22m Module.load node:internal/modules/cjs/loader:[2m1289:32[22m[39m
+[90m [2m❯[22m Function._load node:internal/modules/cjs/loader:[2m1108:12[22m[39m
+[90m [2m❯[22m TracingChannel.traceSync node:diagnostics_channel:[2m322:14[22m[39m
+[90m [2m❯[22m wrapModuleLoad node:internal/modules/cjs/loader:[2m220:24[22m[39m
+[90m [2m❯[22m Module.require node:internal/modules/cjs/loader:[2m1311:12[22m[39m
+
+[2m Test Files [22m [2mno tests[22m
+[2m      Tests [22m [2mno tests[22m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 22:04:05
+[2m   Duration [22m 255ms
+
+[90m [2m❯[22m require node:internal/modules/helpers:[2m136:16[22m[39m
+[90m [2m❯[22m Object.<anonymous> node_modules/undici/index.js:[2m56:15[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+

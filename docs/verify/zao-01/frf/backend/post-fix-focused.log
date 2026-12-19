@@ -1,0 +1,143 @@
+ZAO-01V focused backend regression 2026-12-10T23:02:23+08:00
+
+
+===== panel-server --filter bot_ =====
+锁已获取：test -p panel-server --filter bot_
+本次同步有 2 个文件内容变化
+  docs/verify/zao-01/frf/backend/archive-gate-retry.log
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.80s
+  … test 2.004s
+  [test] 通过  3.98s
+  test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 1463 filtered out; finished in 1.64s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 29 个测试
+
+===== panel-server --filter routes_bots =====
+锁已获取：test -p panel-server --filter routes_bots
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  [test] 通过  2.38s
+  test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1480 filtered out; finished in 0.18s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 12 个测试
+
+===== panel-server --filter routes_agent =====
+锁已获取：test -p panel-server --filter routes_agent
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.64s
+  … test 2.004s
+  [test] 通过  2.80s
+  test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 1453 filtered out; finished in 0.56s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 39 个测试
+
+===== panel-server --filter provider_ =====
+锁已获取：test -p panel-server --filter provider_
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.64s
+  … test 2.004s
+  [test] 通过  3.37s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1489 filtered out; finished in 1.17s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 3 个测试
+
+===== panel-server --filter draft_ =====
+锁已获取：test -p panel-server --filter draft_
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  [test] 通过  3.67s
+  test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 1475 filtered out; finished in 1.45s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 17 个测试
+
+===== panel-server --filter routes_playbook =====
+锁已获取：test -p panel-server --filter routes_playbook
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  … test 4.008s
+  [test] 通过  4.79s
+  test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 1435 filtered out; finished in 2.56s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 57 个测试
+
+===== panel-server --filter propose =====
+锁已获取：test -p panel-server --filter propose
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  [test] 通过  3.71s
+  test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 1.49s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 88 个测试
+
+===== panel-core full =====
+锁已获取：test -p panel-core
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  … test 4.009s
+  … test 6.014s
+  [test] 通过  6.23s
+  test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.31s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 204 个测试
+
+===== panel-agent full =====
+锁已获取：test -p panel-agent
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-fix-focused.log
+镜像同步：980 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  [test] 失败  3.62s
+
+failures:
+
+---- secrets::tests::filters_all_supported_shapes_without_touching_normal_words stdout ----
+
+thread 'secrets::tests::filters_all_supported_shapes_without_touching_normal_words' (593472) panicked at crates/agent/src/secrets.rs:95:13:
+assertion `left == right` failed
+  left: "before <redacted>END PRIVATE KEY----- after"
+ right: "before <redacted> after"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::malformed_secret_shaped_args_are_redacted_and_legal_calls_still_execute stdout ----
+
+thread 'tests::malformed_secret_shaped_args_are_redacted_and_legal_calls_still_execute' (593487) panicked at crates/agent/src/lib.rs:1547:9:
+assertion failed: serialized.contains("bad_args")
+
+
+failures:
+    secrets::tests::filters_all_supported_shapes_without_touching_normal_words
+    tests::malformed_secret_shaped_args_are_redacted_and_legal_calls_still_execute
+
+test result: FAILED. 39 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p panel-agent --lib`
+失败 2 个：secrets::tests::filters_all_supported_shapes_without_touching_normal_words, tests::malformed_secret_shaped_args_are_redacted_and_legal_calls_still_execute

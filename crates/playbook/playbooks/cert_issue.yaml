@@ -1,0 +1,89 @@
+# 申请证书（ACME，webroot 模式）。
+#
+# 只签一个域名（主域名）。证书由 certbot 写进 /etc/letsencrypt/live/<domain>/，
+# 面板只引用路径、不复制文件、不接管 certbot.timer（ADR-017 决策四）。
+#
+# webroot 是 ACME 验证文件的落点：nginx 把它映射成
+# `location /.well-known/acme-challenge/ { root <webroot>; }`。
+# 生成器给每个站点（含纯 HTTP）都写这个 location，所以站点侧不需要先改配置。
+# 目录由本剧本先 mkdir_p；`certbot_issue` 只检查、不建目录。
+#
+# `server` / `ca_bundle` 是给 M16-08 Pebble 沙箱准备的：
+# `--server` 换 ACME 目录，`REQUESTS_CA_BUNDLE` 让 certbot 信任那个自签端点。
+# `config_dir` / `work_dir` / `logs_dir` 把 certbot 的三个目录挪出宿主默认位置
+# （沙箱冒烟用）；只给 config_dir 时另外两个派生为 <config_dir>/work|logs，
+# live 根也随之变成 <config_dir>/live/<domain>。生产环境全部留空。
+id: cert_issue
+name: 申请证书（ACME）
+description: 用 certbot 的 webroot 模式为一个域名签发证书；预演不调用 certbot。
+category: 证书
+danger: true
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 必须是这台机器上由面板管理的站点的主域名或别名
+  - name: webroot
+    label: 验证目录
+    kind: path
+    required: true
+    placeholder: /var/lib/zaobot/nginx/acme
+    help: certbot 在这里写验证文件；nginx 的 ACME location 必须指向同一目录
+  - name: email
+    label: 联系邮箱（可空）
+    kind: string
+    default: ""
+    help: 留空会加 --register-unsafely-without-email，证书到期提醒收不到
+  - name: staging
+    label: 使用预演环境
+    kind: bool
+    default: "false"
+    help: 映射到 certbot --staging，不消耗生产环境的签发限额
+  - name: server
+    label: ACME 目录（可空）
+    kind: string
+    default: ""
+    help: 覆盖 --server；Pebble 沙箱用，生产留空
+  - name: ca_bundle
+    label: CA 信任链（可空）
+    kind: path
+    default: ""
+    help: 以 REQUESTS_CA_BUNDLE 传给 certbot；Pebble 的自签端点需要
+  - name: config_dir
+    label: certbot 配置目录（可空）
+    kind: string
+    default: ""
+    help: 映射到 --config-dir；给了它 live 根就是 <config_dir>/live，生产留空
+  - name: work_dir
+    label: certbot 工作目录（可空）
+    kind: string
+    default: ""
+    help: 映射到 --work-dir；只给 config_dir 时默认 <config_dir>/work
+  - name: logs_dir
+    label: certbot 日志目录（可空）
+    kind: string
+    default: ""
+    help: 映射到 --logs-dir；只给 config_dir 时默认 <config_dir>/logs
+steps:
+  - id: prepare_webroot
+    name: 准备验证目录
+    action: mkdir_p
+    args:
+      path: "{{ params.webroot }}"
+
+  - id: issue
+    name: 签发证书
+    action: certbot_issue
+    args:
+      domain: "{{ params.domain }}"
+      webroot: "{{ params.webroot }}"
+      email: "{{ params.email }}"
+      staging: "{{ params.staging }}"
+      server: "{{ params.server }}"
+      ca_bundle: "{{ params.ca_bundle }}"
+      config_dir: "{{ params.config_dir }}"
+      work_dir: "{{ params.work_dir }}"
+      logs_dir: "{{ params.logs_dir }}"
+    timeout_secs: 300

@@ -1,0 +1,42 @@
+[Unit]
+Description=ZaoBot - Bot-driven server management
+Documentation=file:/usr/local/share/zaobot/README
+After=network-online.target
+Wants=network-online.target
+# 二进制由 install.sh 安装；没有它时单元不应启动
+ConditionPathExists=/usr/local/bin/zaobot
+
+[Service]
+Type=simple
+# 面板必须以 root 运行：它管理 systemd 单元、写宿主 nginx 配置、读取
+# /var/lib 下的数据库与主密钥。ADR-010 / ADR-013 已明确这是面板的设计前提；
+# 改成普通用户会让绝大部分动作不可用，不是安全加固。
+# install.sh 仍会创建无登录 shell 的 zaobot 系统用户，用于数据目录归属。
+User=root
+Group=root
+ExecStart=/usr/local/bin/zaobot --data-dir /var/lib/zaobot --port 20000 --bind 0.0.0.0 --tls selfsigned serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+LimitNOFILE=65535
+UMask=0077
+
+# 最小加固：不改变权限，只削减内核面/文件系统面的攻击面。
+NoNewPrivileges=true
+# systemd 在 NoNewPrivileges=true 下会清掉 CAP_SETUID；apt 切换到 _apt
+# 下载/安装时需要它。显式授予这一个 capability，保留其余加固。
+AmbientCapabilities=CAP_SETUID
+PrivateTmp=true
+# 不设置 ProtectHome=read-only：文件管理器需要管理 /root、/home 下的站点/文件；
+# read-only 会让新建/删除表现为 Read-only file system。面板是 root 工具，
+# 其余内核面加固仍保留。
+ProtectKernelLogs=true
+RestrictRealtime=true
+LockPersonality=true
+# 以下三项会阻止面板改内核参数 / 挂载点，等做「系统调优」模块时再按需放开：
+# ProtectKernelTunables=true
+# ProtectControlGroups=true
+# ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

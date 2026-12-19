@@ -1,0 +1,52 @@
+# 拒绝一个端口。拒绝规则没有来源——要按来源限制，用 allow + 更小的 CIDR。
+#
+# danger: true——拒绝端口可能让正在运行的服务立刻不可达，必须二次确认。
+id: firewall_deny
+name: 防火墙拒绝端口
+description: 在 ufw 或 firewalld 上拒绝一个端口。拒绝规则没有来源参数；限来源请用放行剧本加 CIDR。
+category: 安全
+danger: true
+params:
+  - name: manager
+    label: 防火墙管理器
+    kind: string
+    required: true
+    placeholder: ufw
+    help: 只能是 ufw 或 firewalld，且必须与当前运行的管理器一致
+  - name: port
+    label: 端口
+    kind: int
+    required: true
+    placeholder: 8080
+    help: 1-65535，不支持端口范围
+  - name: protocol
+    label: 协议
+    kind: string
+    default: tcp
+    help: tcp 或 udp，缺省 tcp
+  - name: from
+    label: 来源 CIDR
+    kind: string
+    help: deny 不接受来源；这个参数保留是为了与放行剧本的参数形状一致，填了会被动作层拒绝
+  - name: zaobot_port
+    label: 面板端口
+    kind: int
+    help: 从 GET /api/firewall 的 item.zaobot_port 取；用于识别「会切断面板访问」的拒绝
+  - name: revert_after_secs
+    label: 自动回滚等待（秒）
+    kind: int
+    help: 拒绝 SSH/面板端口时自动回滚的等待秒数；60-3600，留空为 300
+steps:
+  - id: deny
+    name: 拒绝端口
+    action: firewall_rule
+    args:
+      manager: "{{ params.manager }}"
+      operation: deny
+      port: "{{ params.port }}"
+      protocol: "{{ params.protocol }}"
+      from: "{{ params.from }}"
+      zaobot_port: "{{ params.zaobot_port }}"
+      revert_after_secs: "{{ params.revert_after_secs }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 60

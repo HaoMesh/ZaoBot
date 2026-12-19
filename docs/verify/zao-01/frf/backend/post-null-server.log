@@ -1,0 +1,34 @@
+锁已获取：test -p panel-server
+本次同步有 2 个文件内容变化
+  docs/verify/zao-01/frf/backend/post-null-regression.log
+  docs/verify/zao-01/frf/backend/post-null-server.log
+镜像同步：1075 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.68s
+  … test 2.006s
+  … test 4.015s
+  … test 6.026s
+  … test 8.044s
+  … test 10.055s
+  … test 12.067s
+  … test 14.078s
+  … test 16.090s
+  … test 18.099s
+  … test 20.109s
+  … test 22.119s
+  … test 24.127s
+  … test 26.133s
+  … test 28.152s
+  … test 30.158s
+  … test 32.169s
+  … test 34.179s
+  … test 36.187s
+  … test 38.195s
+  … test 40.207s
+  … test 42.215s
+  … test 44.227s
+  … test 46.231s
+  [test] 通过  47.74s
+  test result: ok. 1495 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 44.46s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1503 个测试

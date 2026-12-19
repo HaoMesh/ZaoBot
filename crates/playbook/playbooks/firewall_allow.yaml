@@ -1,0 +1,43 @@
+# 放行一个端口。只管理当前正在使用的那个防火墙（ufw 或 firewalld）。
+#
+# danger: true——放行端口等于缩小防火墙的保护面，必须二次确认。
+# 管理器、端口、来源都在动作层重新校验：manager 必须与探测结果一致，
+# from 只接受 IP/CIDR，端口越界当场拒绝。
+id: firewall_allow
+name: 防火墙放行端口
+description: 在 ufw 或 firewalld 上放行一个端口（可限定来源 CIDR）；firewalld 的规则带 comment "zaobot"，便于识别归属。
+category: 安全
+danger: true
+params:
+  - name: manager
+    label: 防火墙管理器
+    kind: string
+    required: true
+    placeholder: ufw
+    help: 只能是 ufw 或 firewalld，且必须与当前运行的管理器一致
+  - name: port
+    label: 端口
+    kind: int
+    required: true
+    placeholder: 8080
+    help: 1-65535，不支持端口范围
+  - name: protocol
+    label: 协议
+    kind: string
+    default: tcp
+    help: tcp 或 udp，缺省 tcp
+  - name: from
+    label: 来源 CIDR
+    kind: string
+    help: 可选，只接受 IPv4/IPv6 的 IP 或 CIDR；留空表示不限制来源
+steps:
+  - id: allow
+    name: 放行端口
+    action: firewall_rule
+    args:
+      manager: "{{ params.manager }}"
+      operation: allow
+      port: "{{ params.port }}"
+      protocol: "{{ params.protocol }}"
+      from: "{{ params.from }}"
+    timeout_secs: 60

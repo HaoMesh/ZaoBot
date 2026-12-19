@@ -1,0 +1,89 @@
+# 删除未启用站点：查配置 → 确认仍未启用 → 删配置 → 断言已删。
+#
+# 与 `site_delete` 的分工：
+# - `site_delete` 处理**已启用**的站点：要求 sites-enabled 里有一条软链，
+#   先摘链、校验、reload，最后才删 sites-available 里的配置。
+# - 本剧本处理**未启用**的站点：盘上只有 sites-available/<domain>.conf，
+#   没有 sites-enabled 里的同名条目，这份配置从来没有进过 nginx 的 include 链。
+#
+# **为什么不需要 reload：** 未启用站点的配置没有被任何 nginx 进程读过，
+# 删掉它不会改变运行中进程内存里的配置，reload 不会让任何东西「生效」。
+# 反过来，reload 会把所有已启用站点的配置重新读一遍——其中一个无关站点的
+# 语法错误就会让整次 reload 失败，把一次纯清理变成一次全站风险。所以这里
+# 也**不做** nginx_test：没有新配置要验，拿整份 nginx -t 当保险只是扩大失败面。
+#
+# **check_disabled 是安全闸。** 列表读到点击删除之间，别人可能已经把这个站
+# 启用了（sites-enabled 里出现同名条目，软链或普通文件）。此时删掉
+# sites-available 的配置会留下一条指向不存在文件的启用链接，nginx 下一次
+# reload 就会失败。断言 sites-enabled 下不存在同名条目；失败就停在这里并提示
+# 用户刷新列表——如果站点现在已启用，应该走 `site_delete`，由它先停用再删。
+#
+# **日志不删。** `logs/` 下的文件保留，和 site_delete 一致：删完站之后
+# 「它昨天为什么 502」还得查得到。
+#
+# **没有 rollback。** unlink 删掉的配置内容无法恢复；与其写一个假回滚，
+# 不如把 remove_conf 放在最后、用 verify 断言结果，失败时报告事实。
+id: site_delete_disabled
+name: 删除未启用站点
+description: 删除一个未启用站点的 sites-available 配置；不触碰 sites-enabled、不 reload nginx，nginx 日志保留。若站点已被启用（列表过期），剧本会拒绝执行，请刷新列表后按已启用站点删除。
+category: 站点
+danger: true
+reauth: true
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 只删 sites-available/<域名>.conf；这个文件不存在时第一步就失败
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+steps:
+  # 配置不存在时 unlink 是幂等的（目标不在也返回成功），于是「删一个不存在的
+  # 域名」会显示成功——用户以为删了，其实一开始就没有这个站。
+  # 用 file 而不是 exists：exists 会放行目录（比如域名写成了某个目录名）。
+  - id: check_conf
+    name: 检查站点配置存在
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: file
+      # 不写 origin：这是**前提**，不是本剧本的产物。预演也真查。
+
+  # 列表可能已经过时：从读到点之间有人启用了这个站，就必须停在这里。
+  # 删配置留软链的后果是「下一次 reload 才炸」，而那时已经找不到原因了。
+  # 不写 origin：这同样是前提，预演也必须真查。
+  # 步骤名里写「刷新列表」：失败报告直接把它显示给用户，这就是下一步该做的事。
+  - id: check_disabled
+    name: 确认站点仍未启用（失败请刷新列表）
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: absent
+
+  # 唯一改盘的一步。只删 sites-available 里的配置，sites-enabled 一概不碰：
+  # 这个站从未启用，那里本来就不该有它的条目（上面一步刚确认过）。
+  - id: remove_conf
+    name: 删除站点配置
+    action: unlink
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+
+  # 断言「真的没了」。file_stat 对不存在的路径返回 Ok(exists=false)，
+  # 用它做这一步等于没验：删掉了是 ok，权限问题静默残留也是 ok。
+  - id: verify
+    name: 确认配置已删除
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: absent
+      # 这个「不存在」是上面 remove_conf 造出来的结果。预演里文件没删，
+      # 真查会报「仍然存在」；断言留到真跑。
+      # 注意 check_conf / check_disabled 不写这个参数：它们是前提，预演也该查。
+      origin: output

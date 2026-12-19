@@ -1,0 +1,34 @@
+# 证书续签。
+#
+# 默认 check_only=true：第一次点执行只跑 certbot --dry-run，
+# 确认 ACME 链路通、域名解析对，再做真续。
+# 这个默认值不是偷懒，是「别把用户的生产证书赌在一次没验证过的执行上」。
+#
+# 参数叫 check_only 而不是 dry_run：引擎自己的「预演」也叫 dry_run，
+# 两者是不同层的东西——预演不调用 certbot；check_only 是真跑，只是
+# 让 certbot 向预演端点验证（不消耗限额）。
+id: cert_renew
+name: 证书续签
+description: 用 certbot 续签；默认只做 --dry-run 验证，确认无误后再真续。
+category: 证书
+danger: true
+params:
+  - name: cert_name
+    label: 证书名（可空）
+    kind: string
+    default: ""
+    placeholder: example.com
+    help: 对应 certbot certificates 里的名字；留空则续签全部
+  - name: check_only
+    label: 仅验证（certbot --dry-run）
+    kind: bool
+    default: "true"
+    help: 首次务必保持 true，确认链路通再改为 false
+steps:
+  - id: renew
+    name: 续签
+    action: certbot_renew
+    args:
+      cert_name: "{{ params.cert_name | default('') }}"
+      check_only: "{{ params.check_only }}"
+    timeout_secs: 300

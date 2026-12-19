@@ -1,0 +1,26 @@
+# 重启服务并确认最终进入 active。
+#
+# M22-02 起迁移为单步 service_control(restart)：旧版的前后状态与 journal
+# 读取步骤已移除，诊断由服务页的 journal 查看。剧本 id 与审计语义保持不变。
+# 写后验证 is-active；不信任 systemctl restart 的返回码。
+id: service_restart
+name: 重启服务
+description: 重启服务会中断它，重启期间不可用；写后会等待并确认进入 active。真实执行需要当前密码。
+category: 服务
+danger: true
+reauth: true
+params:
+  - name: unit
+    label: systemd 服务单元
+    kind: unit
+    required: true
+    placeholder: nginx.service
+    help: "完整单元名，必须恰好包含一个 .service 后缀（例如 nginx.service）"
+steps:
+  - id: control
+    name: 重启并等待 active
+    action: service_control
+    args:
+      unit: "{{ params.unit }}"
+      op: restart
+    timeout_secs: 120

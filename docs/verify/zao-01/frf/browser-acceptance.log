@@ -1,0 +1,34 @@
+PASS real backend login and Bot page load
+PASS legacy NULL-Bot history is visible under default Bot
+PASS create Bot switches URL and current Bot — bot_b9cda826c745d41a
+PASS Escape closes memory dialog without writing
+PASS Escape returns focus to memory trigger — 新增第一条记忆
+PASS cancel memory dialog performs no write
+PASS memory create and edit round-trip through real backend
+PASS secret-shaped memory is rejected with safe Chinese error
+PASS live acceptance seed Bot A exists
+PASS switching Bot replaces memory list without mixing
+PASS switching Bot replaces the session list
+PASS second Bot session list is isolated in browser
+PASS second Bot memory is isolated in browser
+PASS memory delete is keyboard operable and round-trips
+PASS busy Bot switch is refused without changing URL
+PASS stop returns busy conversation to idle
+PASS new conversation clears previous session URL
+PASS archived Bot history opens read-only
+PASS seed Bot with fixed provider for UI conflict
+PASS provider_in_use shows actionable Chinese reason in model settings
+PASS memory 375px has no page-level horizontal overflow — {"width":375,"scroll":375}
+PASS conversation 375px has no page-level horizontal overflow — {"width":375,"scroll":375}
+PASS memory 960px has no page-level horizontal overflow — {"width":960,"scroll":960}
+PASS conversation 960px has no page-level horizontal overflow — {"width":960,"scroll":960}
+PASS memory 1440px has no page-level horizontal overflow — {"width":1440,"scroll":1440}
+PASS conversation 1440px has no page-level horizontal overflow — {"width":1440,"scroll":1440}
+PASS dark theme can be applied and page remains rendered —  -> dark
+PASS light theme can be restored
+PASS Dock shares the current Bot with the full page — 当前 Bot：浏览器新建 Bot，点击切换
+PASS no unhandled page errors
+PASS expected validation and provider conflict responses were observed — 400 http://192.168.5.105:20190/api/bots/bot_b9cda826c745d41a/memories | 409 http://192.168.5.105:20190/api/providers/p_f8ede8b78564
+PASS no unhandled console errors beyond expected HTTP probes
+PASS no 5xx responses during browser acceptance
+SUMMARY 33/33 passed

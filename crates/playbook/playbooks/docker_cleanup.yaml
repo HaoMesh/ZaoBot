@@ -1,0 +1,29 @@
+# 清理未使用的 docker 对象。
+#
+# danger: true——prune 是不可逆的批量删除。前四个范围**不含卷**：
+# dangling_images / stopped_containers / unused_networks / build_cache。
+# 第五个范围 unused_volumes 是唯一例外：固定执行 `docker volume prune -a -f`，
+# 连命名卷一起删除，数据不可恢复，可能删掉已卸载应用仍保留的数据。
+#
+# 前四个 scope 没有 `all`，没有 `-a`，也没有 `--volumes`；`unused_volumes`
+# 同样不接受用户输入，命令由动作层固定。
+id: docker_cleanup
+name: 清理未使用对象
+description: 按范围清理悬空镜像 / 已停止容器 / 未使用网络 / 构建缓存 / 未使用卷并报告回收空间；清理未使用卷会连同命名卷一起删除，数据不可恢复。
+category: 容器
+danger: true
+params:
+  - name: scope
+    label: 清理范围
+    kind: string
+    required: true
+    placeholder: dangling_images
+    help: dangling_images / stopped_containers / unused_networks / build_cache / unused_volumes；unused_volumes 会删除包含命名卷在内的未使用卷，数据不可恢复；动作层会再校验
+steps:
+  - id: prune
+    name: 清理
+    action: docker_prune
+    args:
+      scope: "{{ params.scope }}"
+    # 构建缓存可能扫全部层；卷清理也可能扫大量数据
+    timeout_secs: 600

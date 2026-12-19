@@ -1,0 +1,17 @@
+锁已获取：test -p panel-server --filter routes_playbook
+本次同步有 6 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend/09.log
+  docs/verify/zao-01/frf/backend/10.log
+  docs/verify/zao-01/frf/backend/11.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：961 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  … test 4.008s
+  [test] 通过  4.70s
+  test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 2.40s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 53 个测试

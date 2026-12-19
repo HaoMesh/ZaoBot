@@ -1,0 +1,62 @@
+# 更改一个块设备的挂载点（磁盘管理）。
+#
+# 顺序固定：先 umount old_target，再 mount device new_target。第二段失败时
+# 动作会尝试用 /proc/self/mounts 里记录的旧 fstype/options 恢复旧挂载点。
+# 不会格式化、分区或删除数据；系统挂载点与面板数据目录一律拒绝。
+# persist=true 时把同一设备的 /etc/fstab 托管块替换为新目标；写失败会尝试
+# 卸载新挂载点并恢复旧挂载点。真实执行需要当前密码。
+id: disk_remount
+name: 更改磁盘挂载点
+description: 先卸载旧挂载点再挂载到新位置，期间会短暂中断；失败时会尝试恢复旧挂载点。不会格式化或删除数据。真实执行需要当前密码。
+category: 磁盘
+danger: true
+reauth: true
+params:
+  - name: device
+    label: 设备路径
+    kind: string
+    required: true
+    placeholder: /dev/sdb1
+    help: 必须是 /dev/ 开头的块设备路径，且与旧挂载点当前设备一致
+  - name: old_target
+    label: 旧挂载点
+    kind: path
+    required: true
+    placeholder: /mnt/old
+    help: 必须是当前真实挂载点
+  - name: new_target
+    label: 新挂载点
+    kind: path
+    required: true
+    placeholder: /mnt/new
+    help: 绝对路径；不存在会自动创建，已存在必须是空目录
+  - name: fstype
+    label: 文件系统类型
+    kind: string
+    default: auto
+    placeholder: auto
+    help: 不确定就保留 auto
+  - name: options
+    label: 挂载选项
+    kind: string
+    default: defaults,nofail
+    placeholder: defaults,nofail
+    help: 只允许字母、数字与 = , . _ -
+  - name: persist
+    label: 开机自动挂载
+    kind: bool
+    default: "false"
+    help: 勾选后把该设备的 /etc/fstab 托管块更新到新目标
+steps:
+  - id: remount
+    name: 更改 {{ params.device }} 的挂载点
+    action: disk_remount
+    args:
+      device: "{{ params.device }}"
+      old_target: "{{ params.old_target }}"
+      new_target: "{{ params.new_target }}"
+      fstype: "{{ params.fstype }}"
+      options: "{{ params.options }}"
+      persist: "{{ params.persist }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 120

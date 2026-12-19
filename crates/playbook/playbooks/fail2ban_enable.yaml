@@ -1,0 +1,46 @@
+# 启用一套 fail2ban jail（zaobot-sshd 或 zaobot-waf）。
+#
+# danger: true——封禁策略直接影响远程访问：阈值调得太紧会把管理员自己封掉。
+# 不自动安装 fail2ban；未安装时动作当场失败并给安装命令。
+# 只写 /etc/fail2ban/jail.d/00-zaobot-*.local 与 filter.d/zaobot-waf.conf，
+# 其他 jail 与 fail2ban.conf 一概不碰。
+# 写入前备份，-t / reload / 轮询 jail 启动失败时自动恢复原文件。
+id: fail2ban_enable
+name: 启用 fail2ban 防护
+description: 启用 SSH 防爆破（zaobot-sshd）或 WAF 自动封禁（zaobot-waf）；可调阈值与封禁时长，失败自动回滚。
+category: 安全
+danger: true
+params:
+  - name: jail
+    label: 防护对象
+    kind: string
+    required: true
+    placeholder: sshd
+    help: sshd（SSH 登录失败）或 waf（WAF 拦截日志）
+  - name: maxretry
+    label: 失败次数阈值
+    kind: int
+    help: 可选，1-100；留空沿用当前值（首次为 sshd 5 / waf 20）
+    placeholder: "5"
+  - name: findtime
+    label: 统计窗口（分钟）
+    kind: int
+    help: 可选，1-1440；留空沿用当前值（首次为 sshd 10 / waf 5）
+    placeholder: "10"
+  - name: bantime
+    label: 封禁时长（分钟）
+    kind: int
+    help: 可选，1-525600；留空沿用当前值（首次为 sshd 120 / waf 60）
+    placeholder: "120"
+steps:
+  - id: enable
+    name: 启用 jail
+    action: f2b_apply
+    args:
+      jail: "{{ params.jail }}"
+      enabled: "true"
+      maxretry: "{{ params.maxretry }}"
+      findtime: "{{ params.findtime }}"
+      bantime: "{{ params.bantime }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 120

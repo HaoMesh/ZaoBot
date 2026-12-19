@@ -1,0 +1,194 @@
+# 建站：写配置 → 启用 → 校验 → 重载，失败自动回滚。
+#
+# 两个刻意的设计：
+#
+# 1. **只写 ZaoBot 自己的目录**。配置文件由 `site_write` 生成到
+#    `{{ params.site_root }}/sites-available`（数据目录下），不碰
+#    `/etc/nginx/sites-available`。宿主原有的站点与面板的站点物理隔离，
+#    卸载面板时删掉那个 include 文件就干净了。
+#
+# 2. **校验放在启用之后**。只有被 include 的配置才会被 `nginx -t` 读到，
+#    先测再启用等于测了个寂寞。校验失败时引擎逆序执行 rollback：
+#    删软链、删配置，机器回到执行前的样子。
+#
+# 本期 `write_conf` 改调 `site_write` 动作：配置不再写死在 YAML 模板里，
+# 而是由站点规格生成（PHP / 反向代理 / 静态 / HTML 共用同一条路径）。
+# 旧的 `root` / `listen` 参数语义保持不变；`kind` 缺省 static。
+#
+# `site_write` 用 `mode: create`：同名站已存在时拒绝，改站请用 `site_apply`
+# （同名覆盖并保留 `.bak-zaobot-<unix>` 备份）。重复建站被拒是刻意的，
+# 一次手滑不该把线上配置换成另一份。
+id: site_create
+name: 建站（nginx）
+description: 为一个域名创建 nginx 站点并启用；配置校验不过会自动回滚。
+category: 站点
+# 没纳管 nginx 时，写进 sites-available 的配置不会被任何进程加载。
+# 与其「执行成功但没生效」，不如在执行前直接拒绝。
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 会成为配置文件名，只接受合法域名
+  - name: kind
+    label: 站点类型
+    kind: string
+    default: static
+    help: static / html / php / proxy；java、node、go、python 尚未上线
+  - name: root
+    label: 站点根目录
+    kind: path
+    required: true
+    default: /var/www/example.com
+    help: static / html / php 必填且目录必须已存在；proxy 不使用
+  - name: listen
+    label: 监听端口
+    kind: int
+    default: "80"
+  - name: remark
+    label: 备注
+    kind: string
+    default: ""
+  - name: php_version
+    label: PHP 版本
+    kind: string
+    default: ""
+    help: 例如 8.3；不填 socket 时由它推导 /run/php/php<version>-fpm.sock
+  - name: php_socket
+    label: PHP-FPM socket
+    kind: string
+    default: ""
+    help: 绝对路径（.sock 结尾）或回环 127.0.0.1:9000；填了优先于版本
+  - name: proxy_upstream
+    label: 上游地址
+    kind: string
+    default: ""
+    help: 只填 host[:port]（如 127.0.0.1:8080），不要带 http:// 与路径
+  - name: proxy_send_host
+    label: Host 头
+    kind: string
+    default: ""
+    help: 留空用 $host
+  - name: redirect_target
+    label: 重定向目标
+    kind: string
+    default: ""
+    help: 留空不重定向；填绝对 http(s) URL 后整站 301/302，站点类型内容不再生成
+  - name: redirect_status
+    label: 重定向状态码
+    kind: int
+    default: "301"
+    help: 301（永久）或 302（临时）；只有填了 redirect_target 时使用
+  - name: spa
+    label: SPA 回退
+    kind: bool
+    default: "false"
+    help: 仅 static / html：未知路径回退到 index.html；PHP 已内置 index.php 回退
+  - name: rewrite
+    label: 伪静态预设
+    kind: string
+    default: ""
+    help: 仅 PHP：wordpress / laravel / thinkphp；固定模板，不接受任意 nginx 片段
+  # 从容器接入的反向代理：origin=docker 时 container 必填、kind 必须是 proxy。
+  # 容器端口取自 proxy_upstream 的端口（两者本来就该一致）。
+  - name: origin
+    label: 站点来源
+    kind: string
+    default: zaobot
+    help: zaobot（面板新建）或 docker（从容器接入的反向代理）
+  - name: container
+    label: 容器名
+    kind: string
+    default: ""
+    help: origin=docker 时必填；容器名按 Docker 命名规则校验
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+  # 参数名叫 nginx_unit 而不是 unit：剧本里别处（如 service_restart）的 `unit`
+  # 指的是被操作的服务名，这里指的是「载入配置的那个 nginx 进程」。
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+steps:
+  # 日志也放自己的目录。写进 /var/log/nginx 等于往宿主的地盘里掺东西，
+  # 以后按域名清理日志会牵连到别人的站。
+  - id: prepare_logs
+    name: 准备日志目录
+    action: mkdir_p
+    args:
+      path: "{{ params.site_root }}/logs"
+
+  - id: write_conf
+    name: 写入站点配置
+    action: site_write
+    args:
+      domain: "{{ params.domain }}"
+      kind: "{{ params.kind }}"
+      root: "{{ params.root }}"
+      listen: "{{ params.listen }}"
+      remark: "{{ params.remark }}"
+      php_version: "{{ params.php_version }}"
+      php_socket: "{{ params.php_socket }}"
+      proxy_upstream: "{{ params.proxy_upstream }}"
+      proxy_send_host: "{{ params.proxy_send_host }}"
+      redirect_target: "{{ params.redirect_target }}"
+      redirect_status: "{{ params.redirect_status }}"
+      spa: "{{ params.spa }}"
+      rewrite: "{{ params.rewrite }}"
+      # 只进 zaobot-meta（origin=docker 表示这个反代来自某个容器），不改变生成器。
+      origin: "{{ params.origin }}"
+      container: "{{ params.container }}"
+      site_root: "{{ params.site_root }}"
+      mode: create
+      # WAF 未启用时 server.conf 只有注释，这行无副作用。它必须与
+      # crates/server 的覆盖扫描逐字一致（include <data_dir>/waf/server.conf;）。
+      waf_include: "{{ zaobot.data_dir }}/waf/server.conf"
+    rollback:
+      action: unlink
+      args:
+        path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+
+  - id: enable
+    name: 启用站点
+    action: symlink
+    args:
+      target: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      link: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+    rollback:
+      action: unlink
+      args:
+        path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+
+  # 不传 conf：用 nginx 编译时指定的主配置。纳管后站点在 conf.d 的 include
+  # 链里，只有走默认主配置才会被检查到。
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  # 用 require_path 断言类型，不用 file_stat：后者对不存在的路径也返回
+  # Ok(exists=false)，symlink 没建出来时这一步照样 ok，等于没验。
+  # expect: symlink 还顺带确认它确实是条链接——普通文件冒充不了「已启用」。
+  - id: verify
+    name: 确认已启用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: symlink
+      # 软链是上面 enable 造出来的。预演里 symlink 只出计划，此时断言
+      # 「已启用」必然失败；真跑照常断言。
+      origin: output

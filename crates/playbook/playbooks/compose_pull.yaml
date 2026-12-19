@@ -1,0 +1,34 @@
+# 拉取一个由面板管理的 compose 项目的镜像（单步）。
+#
+# **文件必须由面板管理。** `file` 是调用方从接口拿到的 compose 文件路径；engine 在
+# 步骤执行前校验它落在 `zaobot.compose_root` 之下、父目录名与 `project` 一致，真跑
+# 还会 canonicalize 拆穿软链逃逸；动作层再按 ProjectName 校验项目名并拼 docker 命令。
+# 也就是说，这个剧本不能用来拉一个放在别处、不是面板写出来的 compose 文件的镜像。
+#
+# 单步、`danger: false`：只拉镜像，不启动容器、不删数据。启动用 compose_up。
+# compose_apply 已经包含 pull 步骤；这个剧本是给容器页单独「更新镜像」用的。
+id: compose_pull
+name: 拉取 Compose 镜像
+description: 拉取一个已由面板管理的 compose 项目的镜像（不启动容器）。
+category: 容器
+danger: false
+params:
+  - name: project
+    label: 项目名
+    kind: string
+    required: true
+    placeholder: myapp
+    help: 只接受小写字母/数字/下划线/连字符；必须与 compose 文件所在目录同名
+  - name: file
+    label: compose 文件
+    kind: string
+    required: true
+    help: 必须由面板管理（zaobot.compose_root 之下）；engine 与动作层会二次校验
+steps:
+  - id: pull
+    name: 拉取镜像
+    action: compose_pull
+    args:
+      project: "{{ params.project }}"
+      file: "{{ params.file }}"
+    timeout_secs: 600

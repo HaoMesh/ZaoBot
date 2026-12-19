@@ -1,0 +1,16 @@
+# 只读校验：运行 nginx -t。
+#
+# 文件工作区在编辑宿主 nginx 配置后给出「去预演 nginx_test」入口；这个剧本
+# 让那个入口真的可用。它不写文件、不 reload，也不要求 nginx 已纳管——宿主
+# 机器上还没纳管 nginx 时，仍然可以先校验配置。
+id: nginx_test
+name: 校验 Nginx 配置
+description: 运行 nginx -t 检查配置语法；不修改文件、不重载 nginx。通过后再到服务页重载。
+category: 站点
+danger: false
+steps:
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+    timeout_secs: 60

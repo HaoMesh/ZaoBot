@@ -1,0 +1,48 @@
+[package]
+name = "zaobot-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-core = { workspace = true, features = ["test-support"] }
+zaobot-llm.workspace = true
+zaobot-tools.workspace = true
+zaobot-bot.workspace = true
+zaobot-playbook.workspace = true
+zaobot-dbadmin.workspace = true
+zaobot-appstore.workspace = true
+zaobot-discover.workspace = true
+zaobot-sites.workspace = true
+zaobot-docker.workspace = true
+zaobot-files.workspace = true
+zaobot-backup.workspace = true
+zaobot-waf = { path = "../waf" }
+axum.workspace = true
+axum-server.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+hex.workspace = true
+libc.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+rust-embed.workspace = true
+rand.workspace = true
+futures-util.workspace = true
+tokio-util.workspace = true
+schemars.workspace = true
+async-trait.workspace = true
+sysinfo.workspace = true
+reqwest.workspace = true
+portable-pty.workspace = true
+tokio-tungstenite.workspace = true
+# ZAO-03A: Ed25519 pairing proof and unpadded base64url material.
+ring = "0.17"
+base64 = "0.22"
+
+[build-dependencies]
+serde_json.workspace = true

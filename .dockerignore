@@ -1,0 +1,20 @@
+# 构建上下文瘦身。不要排除 crates/ 和 web-next/：
+# crates/server/build.rs 读 web-next/src/lib/route-paths.json，
+# RustEmbed 嵌入 crates/server/web/next/**。
+target/
+**/node_modules/
+dist/
+runs/
+.dev-preview/
+.playwright-cli/
+.claude/
+.workbuddy/
+.agents/
+docs/
+__pycache__/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.remote.env
+*.png
+.git/

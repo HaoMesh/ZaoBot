@@ -1,0 +1,234 @@
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following NEW packages will be installed:
+  linux-image-6.12.115+deb13.1-amd64
+The following packages will be upgraded:
+  apt apt-transport-https apt-utils bind9-dnsutils bind9-host bind9-libs
+  ca-certificates cloudflared curl firefox-esr firefox-esr-l10n-zh-cn
+  fonts-opensymbol ghostscript google-chrome-stable heif-gdk-pixbuf
+  heif-thumbnailer imagemagick imagemagick-7-common imagemagick-7.q16
+  libapt-pkg7.0 libbrotli-dev libbrotli1 libcurl3t64-gnutls
+  libcurl4-openssl-dev libcurl4t64 libexpat1 libexpat1-dev libgs-common
+  libgs10 libgs10-common libheif-dev libheif-plugin-aomenc
+  libheif-plugin-dav1d libheif-plugin-j2kdec libheif-plugin-libde265
+  libheif-plugin-x265 libheif1 libjavascriptcoregtk-4.1-0 libjxl-gdk-pixbuf
+  libjxl0.11 liblzma-dev liblzma5 libmagickcore-7.q16-10
+  libmagickcore-7.q16-10-extra libmagickwand-7.q16-10 libnss3 libntfs-3g89t64
+  libreoffice-base-core libreoffice-calc libreoffice-common libreoffice-core
+  libreoffice-draw libreoffice-gtk3 libreoffice-help-common
+  libreoffice-help-en-us libreoffice-help-zh-cn libreoffice-impress
+  libreoffice-kf6 libreoffice-l10n-zh-cn libreoffice-math libreoffice-plasma
+  libreoffice-qt6 libreoffice-style-breeze libreoffice-style-colibre
+  libreoffice-style-elementary libreoffice-uiconfig-calc
+  libreoffice-uiconfig-common libreoffice-uiconfig-draw
+  libreoffice-uiconfig-impress libreoffice-uiconfig-math
+  libreoffice-uiconfig-writer libreoffice-writer librsvg2-2 librsvg2-common
+  libunbound8 libuno-cppu3t64 libuno-cppuhelpergcc3-3t64
+  libuno-purpenvhelpergcc3-3t64 libuno-sal3t64 libuno-salhelpergcc3-3t64
+  libwebkit2gtk-4.1-0 linux-image-amd64 linux-libc-dev ntfs-3g
+  openjdk-21-jdk-headless openjdk-21-jre openjdk-21-jre-headless python3-uno
+  tzdata tzdata-legacy uno-libs-private ure vim vim-common vim-runtime
+  vim-tiny xz-utils
+97 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Inst liblzma-dev [5.8.1-1+deb13u1] (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64]) []
+Inst liblzma5 [5.8.1-1+deb13u1] (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64])
+Conf liblzma5 (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64])
+Inst libapt-pkg7.0 [3.0.3] (3.0.4 Debian-Security:13/stable-security [amd64])
+Conf libapt-pkg7.0 (3.0.4 Debian-Security:13/stable-security [amd64])
+Inst apt [3.0.3] (3.0.4 Debian-Security:13/stable-security [amd64]) [apt-utils:amd64 ]
+Conf apt (3.0.4 Debian-Security:13/stable-security [amd64]) [apt-utils:amd64 ]
+Inst apt-utils [3.0.3] (3.0.4 Debian-Security:13/stable-security [amd64])
+Inst ca-certificates [20250419] (20250419+deb13u1 Debian-Security:13/stable-security [all])
+Inst libbrotli-dev [1.1.0-2+b7] (1.1.0-2+deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst libbrotli1 [1.1.0-2+b7] (1.1.0-2+deb13u1 Debian-Security:13/stable-security [amd64])
+Inst libcurl3t64-gnutls [8.14.1-2+deb13u5] (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Inst curl [8.14.1-2+deb13u5] (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64]) []
+Inst libcurl4-openssl-dev [8.14.1-2+deb13u5] (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64]) []
+Inst libcurl4t64 [8.14.1-2+deb13u5] (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Inst libexpat1-dev [2.8.3-1~deb13u1] (2.9.0-1~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst libexpat1 [2.8.3-1~deb13u1] (2.9.0-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Inst libnss3 [2:3.110-1+deb13u4] (2:3.110-1+deb13u5 Debian-Security:13/stable-security [amd64])
+Inst google-chrome-stable [154.0.8037.97-1] (157.0.8103.38-1 Google:1.0/stable [amd64])
+Inst heif-gdk-pixbuf [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst libheif-plugin-x265 [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst libheif-plugin-j2kdec [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst libheif-plugin-dav1d [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) [libheif1:amd64 ]
+Inst libheif-plugin-aomenc [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) [libheif1:amd64 ]
+Inst libheif-dev [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) [libheif1:amd64 ]
+Inst heif-thumbnailer [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) [libheif1:amd64 ]
+Inst libheif1 [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64]) [libheif-plugin-libde265:amd64 ]
+Inst libheif-plugin-libde265 [1.23.4-1~deb13u1] (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Inst imagemagick-7-common [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [all])
+Inst libmagickcore-7.q16-10 [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Inst libmagickwand-7.q16-10 [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Inst libuno-sal3t64 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst libuno-salhelpergcc3-3t64 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst libuno-cppu3t64 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst libuno-purpenvhelpergcc3-3t64 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst ure [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) []
+Inst libuno-cppuhelpergcc3-3t64 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) []
+Inst uno-libs-private [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst libreoffice-uiconfig-calc [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-calc:amd64 ]
+Inst libreoffice-calc [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) []
+Inst libreoffice-uiconfig-impress [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-draw:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-uiconfig-draw [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-draw:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-draw [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-gtk3 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-uiconfig-writer [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-impress:amd64 libreoffice-writer:amd64 ]
+Inst libreoffice-writer [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-base-core [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-math [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-uiconfig-math [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-impress:amd64 ]
+Inst libreoffice-uiconfig-common [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-common:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-help-en-us [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-common:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-help-zh-cn [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-common:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-help-common [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-common:amd64 libreoffice-impress:amd64 ]
+Inst libreoffice-common [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-impress:amd64 ]
+Inst python3-uno [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-kf6 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Inst libreoffice-qt6 [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libreoffice-uiconfig-common (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-impress:amd64 ]
+Conf libuno-sal3t64 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libuno-salhelpergcc3-3t64 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libuno-cppu3t64 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf uno-libs-private (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libuno-cppuhelpergcc3-3t64 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libuno-purpenvhelpergcc3-3t64 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf ure (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) [libreoffice-impress:amd64 ]
+Conf libreoffice-common (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all]) [libreoffice-impress:amd64 ]
+Inst libreoffice-impress [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64]) []
+Inst libreoffice-core [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Inst fonts-opensymbol [4:102.12+LibO25.2.3-2+deb13u7] (4:102.12+LibO25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst libreoffice-l10n-zh-cn [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst libreoffice-style-colibre [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst linux-image-6.12.115+deb13.1-amd64 (6.12.115-2 Debian-Security:13/stable-security [amd64])
+Inst tzdata [2026c-0+deb13u1] (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Inst tzdata-legacy [2026c-0+deb13u1] (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Inst vim [2:9.1.1230-2] (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst vim-common [2:9.1.1230-2] (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [all]) [vim-tiny:amd64 ]
+Inst vim-tiny [2:9.1.1230-2] (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst vim-runtime [2:9.1.1230-2] (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [all])
+Inst bind9-dnsutils [1:9.20.29-1~deb13u1] (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst bind9-host [1:9.20.29-1~deb13u1] (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst bind9-libs [1:9.20.29-1~deb13u1] (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Inst xz-utils [5.8.1-1+deb13u1] (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64])
+Inst apt-transport-https [3.0.3] (3.0.4 Debian-Security:13/stable-security [all])
+Inst cloudflared [2026.9.3] (2026.10.7 cloudflared:pkg.cloudflare.com [amd64])
+Inst firefox-esr-l10n-zh-cn [153.4.0esr-1~deb13u1] (153.6.0esr-1~deb13u1 Debian-Security:13/stable-security [all]) []
+Inst firefox-esr [153.4.0esr-1~deb13u1] (153.6.0esr-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Inst ghostscript [10.05.1~dfsg-1+deb13u2] (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [amd64]) []
+Inst libgs10 [10.05.1~dfsg-1+deb13u2] (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [amd64]) []
+Inst libgs10-common [10.05.1~dfsg-1+deb13u2] (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [all])
+Inst libgs-common [10.05.1~dfsg-1+deb13u2] (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [all])
+Inst imagemagick-7.q16 [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Inst imagemagick [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Inst libjxl0.11 [0.11.2-0.1~deb13u2] (0.11.2-0.1~deb13u3 Debian-Security:13/stable-security [amd64])
+Inst libwebkit2gtk-4.1-0 [2.54.0-1~deb13u2] (2.54.0-1~deb13u3 Debian-Security:13/stable-security [amd64]) []
+Inst libjavascriptcoregtk-4.1-0 [2.54.0-1~deb13u2] (2.54.0-1~deb13u3 Debian-Security:13/stable-security [amd64])
+Inst libjxl-gdk-pixbuf [0.11.2-0.1~deb13u2] (0.11.2-0.1~deb13u3 Debian-Security:13/stable-security [amd64])
+Inst libmagickcore-7.q16-10-extra [8:7.1.1.43+dfsg1-1+deb13u12] (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Inst ntfs-3g [1:2022.10.3-5+deb13u2] (1:2022.10.3-5+deb13u3 Debian-Security:13/stable-security [amd64]) []
+Inst libntfs-3g89t64 [1:2022.10.3-5+deb13u2] (1:2022.10.3-5+deb13u3 Debian-Security:13/stable-security [amd64])
+Inst libreoffice-plasma [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst libreoffice-style-breeze [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst libreoffice-style-elementary [4:25.2.3-2+deb13u7] (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Inst librsvg2-common [2.60.0+dfsg-1] (2.60.0+dfsg-1+deb13u1 Debian-Security:13/stable-security [amd64]) []
+Inst librsvg2-2 [2.60.0+dfsg-1] (2.60.0+dfsg-1+deb13u1 Debian-Security:13/stable-security [amd64])
+Inst libunbound8 [1.26.1-0+deb13u1] (1.26.2-0+deb13u1 Debian-Security:13/stable-security [amd64])
+Inst linux-image-amd64 [6.12.111-1] (6.12.115-2 Debian-Security:13/stable-security [amd64])
+Inst linux-libc-dev [6.12.111-1] (6.12.115-2 Debian-Security:13/stable-security [all])
+Inst openjdk-21-jre [21.0.12.1+1-1~deb13u1] (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64]) []
+Inst openjdk-21-jdk-headless [21.0.12.1+1-1~deb13u1] (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64]) []
+Inst openjdk-21-jre-headless [21.0.12.1+1-1~deb13u1] (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64])
+Conf liblzma-dev (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64])
+Conf apt-utils (3.0.4 Debian-Security:13/stable-security [amd64])
+Conf ca-certificates (20250419+deb13u1 Debian-Security:13/stable-security [all])
+Conf libbrotli-dev (1.1.0-2+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libbrotli1 (1.1.0-2+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libcurl3t64-gnutls (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Conf curl (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Conf libcurl4-openssl-dev (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Conf libcurl4t64 (8.14.1-2+deb13u7 Debian-Security:13/stable-security [amd64])
+Conf libexpat1-dev (2.9.0-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libexpat1 (2.9.0-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libnss3 (2:3.110-1+deb13u5 Debian-Security:13/stable-security [amd64])
+Conf google-chrome-stable (157.0.8103.38-1 Google:1.0/stable [amd64])
+Conf heif-gdk-pixbuf (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-plugin-x265 (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-plugin-j2kdec (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-plugin-dav1d (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-plugin-aomenc (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-dev (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf heif-thumbnailer (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif1 (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libheif-plugin-libde265 (1.23.6-2~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf imagemagick-7-common (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [all])
+Conf libmagickcore-7.q16-10 (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Conf libmagickwand-7.q16-10 (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-uiconfig-calc (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-calc (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-uiconfig-impress (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-uiconfig-draw (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-draw (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-gtk3 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-uiconfig-writer (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-writer (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-base-core (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-math (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-uiconfig-math (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-help-en-us (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-help-zh-cn (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-help-common (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf python3-uno (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-kf6 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-qt6 (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-impress (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-core (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [amd64])
+Conf fonts-opensymbol (4:102.12+LibO25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-l10n-zh-cn (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-style-colibre (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf linux-image-6.12.115+deb13.1-amd64 (6.12.115-2 Debian-Security:13/stable-security [amd64])
+Conf tzdata (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Conf tzdata-legacy (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Conf vim (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf vim-common (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [all])
+Conf vim-tiny (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf vim-runtime (2:9.1.1230-2+deb13u1 Debian-Security:13/stable-security [all])
+Conf bind9-dnsutils (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf bind9-host (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf bind9-libs (1:9.20.30-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf xz-utils (5.8.1-1+deb13u2 Debian-Security:13/stable-security [amd64])
+Conf apt-transport-https (3.0.4 Debian-Security:13/stable-security [all])
+Conf cloudflared (2026.10.7 cloudflared:pkg.cloudflare.com [amd64])
+Conf firefox-esr-l10n-zh-cn (153.6.0esr-1~deb13u1 Debian-Security:13/stable-security [all])
+Conf firefox-esr (153.6.0esr-1~deb13u1 Debian-Security:13/stable-security [amd64])
+Conf ghostscript (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libgs10 (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libgs10-common (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [all])
+Conf libgs-common (10.05.1~dfsg-1+deb13u3 Debian-Security:13/stable-security [all])
+Conf imagemagick-7.q16 (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Conf imagemagick (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Conf libjxl0.11 (0.11.2-0.1~deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libwebkit2gtk-4.1-0 (2.54.0-1~deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libjavascriptcoregtk-4.1-0 (2.54.0-1~deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libjxl-gdk-pixbuf (0.11.2-0.1~deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libmagickcore-7.q16-10-extra (8:7.1.1.43+dfsg1-1+deb13u14 Debian-Security:13/stable-security [amd64])
+Conf ntfs-3g (1:2022.10.3-5+deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libntfs-3g89t64 (1:2022.10.3-5+deb13u3 Debian-Security:13/stable-security [amd64])
+Conf libreoffice-plasma (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-style-breeze (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf libreoffice-style-elementary (4:25.2.3-2+deb13u8 Debian-Security:13/stable-security [all])
+Conf librsvg2-common (2.60.0+dfsg-1+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf librsvg2-2 (2.60.0+dfsg-1+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf libunbound8 (1.26.2-0+deb13u1 Debian-Security:13/stable-security [amd64])
+Conf linux-image-amd64 (6.12.115-2 Debian-Security:13/stable-security [amd64])
+Conf linux-libc-dev (6.12.115-2 Debian-Security:13/stable-security [all])
+Conf openjdk-21-jre (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64])
+Conf openjdk-21-jdk-headless (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64])
+Conf openjdk-21-jre-headless (21.0.13+9-1~deb13u2 Debian-Security:13/stable-security [amd64])

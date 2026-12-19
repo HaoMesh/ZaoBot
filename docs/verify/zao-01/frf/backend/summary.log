@@ -1,0 +1,233 @@
+ZAO-01V backend serial rerun 2026-12-10T21:25:31+08:00
+
+===== test -p panel-core --filter bot_ =====
+EXIT 0
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：951 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  [test] 通过  0.31s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 200 filtered out; finished in 0.05s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 3 个测试
+
+===== test -p panel-core --filter migrated_version_equals_latest_constant =====
+EXIT 0
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：952 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  [test] 通过  0.29s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.02s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1 个测试
+
+===== test -p panel-server --filter bot_ =====
+EXIT 0
+  … test 38.078s
+  … test 40.082s
+  … test 42.086s
+  [test] 通过  42.36s
+  test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 1458 filtered out; finished in 1.54s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 25 个测试
+
+===== test -p panel-server --filter routes_bots =====
+EXIT 0
+  … test 36.074s
+  … test 38.078s
+  … test 40.082s
+  [test] 通过  40.93s
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1472 filtered out; finished in 0.17s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 11 个测试
+
+===== test -p panel-server --filter routes_agent =====
+EXIT 0
+镜像同步：955 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.65s
+  … test 2.004s
+  [test] 通过  2.93s
+  test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 0.61s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 38 个测试
+
+===== test -p panel-server --filter provider_ =====
+EXIT 0
+镜像同步：956 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.64s
+  … test 2.004s
+  [test] 通过  3.38s
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1481 filtered out; finished in 1.18s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 2 个测试
+
+===== test -p panel-server --filter draft_ =====
+EXIT 0
+镜像同步：957 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  … test 2.004s
+  [test] 通过  3.67s
+  test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 1468 filtered out; finished in 1.46s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 15 个测试
+
+===== test -p panel-server --filter schedule =====
+EXIT 0
+镜像同步：958 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  [test] 通过  2.97s
+  test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 1442 filtered out; finished in 0.73s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 41 个测试
+
+===== test -p panel-server --filter routes_agent_sessions =====
+EXIT 0
+镜像同步：959 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  [test] 通过  2.37s
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1477 filtered out; finished in 0.10s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 6 个测试
+
+===== test -p panel-server --filter propose =====
+EXIT 1
+上传失败：Connection to 192.168.5.105 closed by remote host.
+lost connection
+
+===== test -p panel-server --filter routes_playbook =====
+EXIT 0
+  [sync] 通过  0.62s
+  … test 2.004s
+  … test 4.008s
+  [test] 通过  4.70s
+  test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 1430 filtered out; finished in 2.40s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 53 个测试
+
+===== test -p panel-agent --filter prompt =====
+EXIT 0
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：962 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  [test] 通过  0.32s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.01s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 8 个测试
+
+===== clippy -p panel-core -p panel-server -p panel-agent =====
+EXIT 0
+  … clippy 14.030s
+  … clippy 16.034s
+  … clippy 18.038s
+  … clippy 20.042s
+  … clippy 22.046s
+  … clippy 24.050s
+  [clippy] 通过  25.95s
+clippy 通过  25.9s
+
+===== fmt-check =====
+EXIT 0
+  docs/verify/zao-01/frf/backend/14.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：964 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … fmt-check 2.004s
+  [fmt-check] 通过  2.70s
+fmt-check 通过  2.7s
+completed=14 failed=1
+propose retry EXIT 0
+  … test 32.067s
+  … test 34.071s
+  … test 36.075s
+  … test 38.079s
+  … test 40.083s
+  … test 42.088s
+  … test 44.093s
+  [test] 通过  44.49s
+  test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 1396 filtered out; finished in 1.50s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 88 个测试
+panel-server full EXIT 1
+等待构建锁：test -p panel-core 已运行 1s
+bash: /home/zaoss/.panel-devbox/run-20261210-213411-39840-0b43aa.sh: 没有那个文件或目录
+没有执行任何阶段（退出码 127）：可能等待构建锁超时（30 分钟）或远端不可达。
+panel-core full EXIT 1
+第 1 轮 user_version = 21，应为 20
+第 2 轮 user_version = 21，应为 20
+第 3 轮 user_version = 21，应为 20
+第 4 轮 user_version = 21，应为 20
+第 5 轮 user_version = 21，应为 20
+
+---- db::tests::concurrent_open_of_fresh_database_migrates_once stdout ----
+
+thread 'db::tests::concurrent_open_of_fresh_database_migrates_once' (481033) panicked at crates/core/src/db.rs:7671:9:
+10 轮里红了 10 轮：
+第 0 轮 user_version = 21，应为 20
+第 1 轮 user_version = 21，应为 20
+第 2 轮 user_version = 21，应为 20
+第 3 轮 user_version = 21，应为 20
+第 4 轮 user_version = 21，应为 20
+第 5 轮 user_version = 21，应为 20
+第 6 轮 user_version = 21，应为 20
+第 7 轮 user_version = 21，应为 20
+第 8 轮 user_version = 21，应为 20
+第 9 轮 user_version = 21，应为 20
+
+
+failures:
+    db::tests::concurrent_open_of_fresh_database_migrates_once
+    db::tests::concurrent_open_upgrades_v8_database_once
+    db::tests::fresh_database_has_agent_tables
+    db::tests::fresh_database_has_alert_tables_with_last_resolved_at
+    db::tests::fresh_database_has_certificates_table
+    db::tests::fresh_database_has_docker_image_notes_table
+    db::tests::fresh_database_has_host_snapshots_table
+    db::tests::fresh_database_has_totp_and_last_seen_columns
+    db::tests::fresh_database_is_at_latest_version
+    db::tests::upgrades_existing_v2_database
+    db::tests::upgrades_v11_database_and_keeps_rows
+    db::tests::upgrades_v12_database_adds_db_connections
+    db::tests::upgrades_v13_database_adds_metric_io_columns
+    db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics
+    db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data
+    db::tests::upgrades_v16_database_adds_db_origins_and_bindings
+    db::tests::upgrades_v17_database_adds_api_keys
+    db::tests::upgrades_v18_database_adds_docker_notes
+    db::tests::upgrades_v19_database_adds_docker_registries
+    db::tests::upgrades_v6_database_and_keeps_rows
+    db::tests::upgrades_v7_database_and_keeps_rows
+    db::tests::upgrades_v8_database_and_keeps_users_sessions
+
+test result: FAILED. 181 passed; 22 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+
+error: test failed, to rerun pass `-p panel-core --lib`
+失败 22 个：db::tests::concurrent_open_of_fresh_database_migrates_once, db::tests::concurrent_open_upgrades_v8_database_once, db::tests::fresh_database_has_agent_tables, db::tests::fresh_database_has_alert_tables_with_last_resolved_at, db::tests::fresh_database_has_certificates_table, db::tests::fresh_database_has_docker_image_notes_table, db::tests::fresh_database_has_host_snapshots_table, db::tests::fresh_database_has_totp_and_last_seen_columns, db::tests::fresh_database_is_at_latest_version, db::tests::upgrades_existing_v2_database, db::tests::upgrades_v11_database_and_keeps_rows, db::tests::upgrades_v12_database_adds_db_connections, db::tests::upgrades_v13_database_adds_metric_io_columns, db::tests::upgrades_v14_database_adds_host_snapshots_keeping_metrics, db::tests::upgrades_v15_database_adds_alert_tables_keeping_old_data, db::tests::upgrades_v16_database_adds_db_origins_and_bindings, db::tests::upgrades_v17_database_adds_api_keys, db::tests::upgrades_v18_database_adds_docker_notes, db::tests::upgrades_v19_database_adds_docker_registries, db::tests::upgrades_v6_database_and_keeps_rows, db::tests::upgrades_v7_database_and_keeps_rows, db::tests::upgrades_v8_database_and_keeps_users_sessions
+panel-core full retry EXIT 0
+锁已获取：test -p panel-core
+本次同步有 3 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  crates/core/src/db.rs
+  docs/verify/zao-01/frf/backend/core-full-retry.log
+镜像同步：969 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  … test 4.011s
+  … test 6.016s
+  [test] 通过  6.46s
+  test result: ok. 203 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 203 个测试

@@ -1,0 +1,16 @@
+[package]
+name = "zaobot-dbadmin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-tools.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+async-trait.workspace = true

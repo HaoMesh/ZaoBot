@@ -1,0 +1,13 @@
+锁已获取：test -p panel-core --filter bot_
+本次同步有 5 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend-gates.log
+  docs/verify/zao-01/frf/backend/01.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：951 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.62s
+  [test] 通过  0.31s
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 200 filtered out; finished in 0.05s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 3 个测试

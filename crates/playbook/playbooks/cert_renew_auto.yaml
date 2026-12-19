@@ -1,0 +1,47 @@
+# 面板自动续期。由维护循环在证书到期前 30 天调用，也可手工执行。
+#
+# 与 `cert_renew` 的分工：后者是「现在续期」的交互入口，默认只做
+# certbot --dry-run，续完由用户自己决定要不要重载；本剧本是自动路径，
+# 必须一次做完「续期 → 校验 → 重载」，否则证书换了、nginx 还在用旧证书。
+#
+# **顺序不能换**：nginx_test 必须在 nginx_reload 之前。certbot 成功但
+# nginx 配置校验失败时，整次执行报 failed（证书可能已经续上，但没生效），
+# 由维护模块把这条失败写进审计与日志，并给出「证书已续但未 reload」的提示。
+#
+# cert_name 用证书行的 name（certbot 的证书名），不是证书里的 domain。
+# 动作层会拒绝非法字符；维护模块在调用前也会先筛一遍。
+id: cert_renew_auto
+name: 自动续期证书
+description: |
+  面板自动续期：用 certbot 续期指定证书，然后校验并重载 Nginx。
+  证书已续但 Nginx 校验/重载失败时会整次报失败，需要人工处理。
+category: 证书
+danger: true
+reauth: true
+params:
+  - name: cert_name
+    label: 证书名
+    kind: string
+    required: true
+    placeholder: example.com
+    help: certbot 的证书名（面板证书行的名称）；只允许字母、数字与 . - _ *
+steps:
+  - id: renew
+    name: 续期证书
+    action: certbot_renew
+    args:
+      cert_name: "{{ params.cert_name }}"
+      check_only: "false"
+    timeout_secs: 300
+
+  - id: test
+    name: 校验 Nginx 配置
+    action: nginx_test
+    args: {}
+    timeout_secs: 60
+
+  - id: reload
+    name: 重载 Nginx
+    action: nginx_reload
+    args: {}
+    timeout_secs: 60

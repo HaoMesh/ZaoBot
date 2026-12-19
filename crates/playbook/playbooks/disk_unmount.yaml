@@ -1,0 +1,35 @@
+# 卸载一个真实挂载点（磁盘管理）。
+#
+# 动作层先读 /proc/self/mounts 确认 target 是当前挂载点，再执行 umount；
+# 卸载失败绝不修改 /etc/fstab。remove_fstab=true 时，卸载成功后删除对应
+# 的带标记托管块（先 findmnt --verify 校验并备份原文件）。
+#
+# 不会格式化、分区或删除磁盘数据。系统挂载点与面板数据目录一律拒绝。
+# 真实执行需要当前密码。
+id: disk_unmount
+name: 卸载磁盘
+description: 卸载一个挂载点；会立即断开该文件系统上的程序，不会格式化或删除数据。可选择同时移除 /etc/fstab 中的开机自动挂载。真实执行需要当前密码。
+category: 磁盘
+danger: true
+reauth: true
+params:
+  - name: target
+    label: 挂载点
+    kind: path
+    required: true
+    placeholder: /mnt/data
+    help: 必须是当前真实挂载点；系统路径与面板数据目录会被拒绝
+  - name: remove_fstab
+    label: 同时移除开机自动挂载
+    kind: bool
+    default: "true"
+    help: 仅删除面板写入的带标记托管块；卸载失败时绝不修改 fstab
+steps:
+  - id: unmount
+    name: 卸载 {{ params.target }}
+    action: disk_unmount
+    args:
+      target: "{{ params.target }}"
+      remove_fstab: "{{ params.remove_fstab }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 120

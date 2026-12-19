@@ -1,0 +1,106 @@
+# 应用 WAF 配置：落盘三份文件 → 把 http.conf 挂进 00-zaobot.conf → nginx -t → reload。
+#
+# danger: false。会 reload nginx，但不改站点内容、不删东西。UI 仍要二次确认
+# （接口层负责），剧本本身不标危险——否则「应用规则」和「删站」共用同一套确认。
+#
+# 三份文本由服务端用 zaobot_waf::generate 生成后传入，本剧本只负责落盘与挂载。
+# 失败回滚：file_write 把备份拷回去（没有备份则删新文件），include_ensure
+# 只在这次真的追加了才撤回那一行。nginx_test 失败时不会 reload，所以回滚后
+# 不需要再 reload——磁盘回到旧配置，正在跑的 nginx 仍读旧配置。
+id: waf_apply
+name: 应用 WAF 配置
+description: 把生成好的 WAF 配置写入面板目录并挂进 nginx，校验通过后 reload。
+category: 安全
+danger: false
+# WAF 是 HTTP 层唯一拦截控制；动作层用的是通用 file_write/file_restore，
+# 识别不出危险，必须显式 opt-in（C2b）。
+reauth: true
+requires:
+  adopted: nginx
+params:
+  - name: http_conf
+    label: http 上下文配置
+    kind: string
+    required: true
+  - name: server_conf
+    label: server 上下文配置
+    kind: string
+    required: true
+  - name: ip_list
+    label: IP 黑白名单
+    kind: string
+    required: true
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+steps:
+  - id: ensure_dir
+    name: 准备 WAF 目录
+    action: mkdir_p
+    args:
+      path: "{{ zaobot.data_dir }}/waf"
+
+  - id: write_http
+    name: 写入 http.conf
+    action: file_write
+    args:
+      path: "{{ zaobot.data_dir }}/waf/http.conf"
+      mode: "0644"
+      content: "{{ params.http_conf }}"
+    rollback:
+      action: file_restore
+      args:
+        path: "{{ zaobot.data_dir }}/waf/http.conf"
+        backup: "{{ steps.write_http.backup }}"
+
+  - id: write_server
+    name: 写入 server.conf
+    action: file_write
+    args:
+      path: "{{ zaobot.data_dir }}/waf/server.conf"
+      mode: "0644"
+      content: "{{ params.server_conf }}"
+    rollback:
+      action: file_restore
+      args:
+        path: "{{ zaobot.data_dir }}/waf/server.conf"
+        backup: "{{ steps.write_server.backup }}"
+
+  - id: write_ip
+    name: 写入 ip-lists.conf
+    action: file_write
+    args:
+      path: "{{ zaobot.data_dir }}/waf/ip-lists.conf"
+      mode: "0644"
+      content: "{{ params.ip_list }}"
+    rollback:
+      action: file_restore
+      args:
+        path: "{{ zaobot.data_dir }}/waf/ip-lists.conf"
+        backup: "{{ steps.write_ip.backup }}"
+
+  - id: hook
+    name: 挂进 nginx include
+    action: include_ensure
+    args:
+      file: "{{ zaobot.nginx_include }}"
+      line: "include {{ zaobot.data_dir }}/waf/http.conf;"
+    rollback:
+      action: include_remove
+      args:
+        file: "{{ zaobot.nginx_include }}"
+        line: "include {{ zaobot.data_dir }}/waf/http.conf;"
+        only_if: "{{ steps.hook.changed }}"
+
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"

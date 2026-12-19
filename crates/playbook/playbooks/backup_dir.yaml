@@ -1,0 +1,76 @@
+# 目录备份：打包 → 校验 → 清理旧份。
+#
+# 这个剧本是「可复现」的样板：换台机器、换个月份，只要参数一样，
+# 产物路径规则就一样，能直接对账。
+id: backup_dir
+name: 目录备份
+description: 把指定目录打成 tar.gz，校验产物体积，并按份数清理旧备份。
+category: 备份
+params:
+  - name: dir
+    label: 要备份的目录
+    kind: path
+    required: true
+    default: /var/www
+    placeholder: /var/www
+    help: 必须是绝对路径，且执行账号（root）可读
+  - name: dest
+    label: 备份存放目录
+    kind: path
+    required: true
+    default: /var/backups/zaobot
+    placeholder: /var/backups/zaobot
+    help: 不存在会自动创建
+  - name: keep
+    label: 保留份数
+    kind: int
+    default: "7"
+    help: 按修改时间保留最新的 N 份，更早的删除
+steps:
+  - id: check
+    name: 检查源目录
+    action: dir_stat
+    args:
+      path: "{{ params.dir }}"
+    timeout_secs: 300
+
+  - id: prepare
+    name: 准备存放目录
+    action: mkdir_p
+    args:
+      path: "{{ params.dest }}"
+
+  - id: archive
+    name: 打包
+    action: tar_gz
+    args:
+      src: "{{ params.dir }}"
+      dest: "{{ params.dest }}/{{ params.dir | basename }}-{{ now_stamp }}.tar.gz"
+    timeout_secs: 3600
+    # 后面任何一步失败，都不该留下一个「校验没过」的产物让人误以为备份成功
+    rollback:
+      action: unlink
+      args:
+        path: "{{ steps.archive.path }}"
+
+  - id: verify
+    name: 校验产物
+    action: require_path
+    args:
+      path: "{{ steps.archive.path }}"
+      # 断言是普通文件而不是 exists：tar_gz 产出的必然是文件，
+      # 写清类型能顺便挡住「路径被同名目录占了」这种怪情况。
+      expect: file
+      # 产物是本剧本自己造的。预演里 tar_gz 只出计划不落盘，这时去查盘
+      # 必然失败——把 proposer 的「先预演再建提案」整条链路堵死。
+      origin: output
+
+  - id: prune
+    name: 清理旧备份
+    action: prune_files
+    args:
+      dir: "{{ params.dest }}"
+      pattern: "{{ params.dir | basename }}-*.tar.gz"
+      keep: "{{ params.keep }}"
+    # 清理失败不该让整次备份算失败：产物已经在了，旧的留着不致命
+    on_error: continue

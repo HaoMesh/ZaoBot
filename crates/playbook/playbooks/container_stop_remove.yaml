@@ -1,0 +1,42 @@
+# 停止并删除一个容器：先优雅停止，再删除。
+#
+# **刻意不用 `docker rm -f`。** 强制终止不给进程收尾的机会：数据库类容器可能
+# 在 SIGKILL 时丢失未落盘的写，文件系统也可能留下半截写入。`docker stop`
+# 先发 SIGTERM 并等 docker 的宽限期（默认 10 秒），进程自己退出；宽限期到了
+# 才 SIGKILL。对已停止的容器 docker stop 是幂等的成功（Docker 29 实测），
+# 对已暂停的容器会先解除暂停再停止（同样实测成功）。
+#
+# 停止失败 → 整次失败，**不删除**；报告的 error 是 docker 的 stderr。
+# 删除步骤固定 force=false：容器此时已经停了，不需要强制。
+#
+# confirm_only: 键入容器名已经复核了删除目标，不再要求当前密码；
+# danger 保持 true，前端仍显示危险标记并二次确认。
+id: container_stop_remove
+name: 停止并删除容器
+description: 先优雅停止容器再删除；等待 docker 的停止宽限期，不使用 rm -f。不会删除任何数据卷。
+category: 容器
+danger: true
+confirm_only: true
+params:
+  - name: name
+    label: 容器名
+    kind: string
+    required: true
+    placeholder: nginx
+    help: 容器名或 ID，只接受字母数字与 _ . -
+steps:
+  - id: stop
+    name: 停止容器
+    action: docker_ctl
+    args:
+      container: "{{ params.name }}"
+      verb: stop
+    timeout_secs: 180
+
+  - id: remove
+    name: 删除容器
+    action: docker_remove
+    args:
+      container: "{{ params.name }}"
+      force: "false"
+    timeout_secs: 180

@@ -1,0 +1,24 @@
+# 立即回滚刚才的防火墙变更：停掉自动回滚定时器并执行逆向操作。
+#
+# danger + reauth——回滚会改防火墙规则。动作层先核对正向规则是否仍在；
+# 已不在则只清理记录，不重新放行（回滚不能放大暴露面）。
+id: firewall_revert_now
+name: 立即回滚防火墙变更
+description: 立即执行逆向操作并删除待回滚记录；先核对正向规则是否仍在，已不在则只清理记录，不重新放行。需要当前密码。
+category: 安全
+danger: true
+reauth: true
+params:
+  - name: id
+    label: 待回滚记录 ID
+    kind: string
+    required: true
+    help: 16 位十六进制，来自 GET /api/firewall/pending
+steps:
+  - id: revert
+    name: 立即回滚
+    action: firewall_revert_now
+    args:
+      id: "{{ params.id }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 30

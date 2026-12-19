@@ -1,0 +1,58 @@
+id: mongo
+name: MongoDB
+category: database
+version: "8.0"
+zaobot_min: "0.5.0"
+description: MongoDB 8.0 文档数据库，数据保存在命名卷。
+icon: database
+kind: docker
+source:
+  type: official
+  name: Docker 官方镜像
+  url: https://hub.docker.com/_/mongo
+params:
+  - key: PORT
+    label: 宿主端口
+    type: port
+    required: true
+    default: 27017
+    help: 只绑定回环地址 127.0.0.1，需要外网访问请先建反代站点。
+  - key: MONGO_USER
+    label: 用户名
+    type: text
+    required: true
+    default: zaobot
+    max_len: 63
+    charset: alnum_underscore
+    help: 初始 root 用户只在数据卷首次初始化时创建。
+  - key: MONGO_PASSWORD
+    label: 数据库口令
+    type: password
+    required: true
+    generate: true
+    min_len: 12
+    max_len: 64
+    help: 至少 12 位；写入实例目录 .env（0600），不进入报告与审计。
+compose: |
+  services:
+    mongo:
+      image: mongo:8.0
+      restart: unless-stopped
+      environment:
+        MONGO_INITDB_ROOT_USERNAME: "${MONGO_USER}"
+        MONGO_INITDB_ROOT_PASSWORD: "${MONGO_PASSWORD}"
+      ports:
+        - "127.0.0.1:${PORT}:27017"
+      volumes:
+        - mongo_data:/data/db
+  volumes:
+    mongo_data:
+volumes:
+  - mongo_data
+ports:
+  - ${PORT}
+healthcheck:
+  type: tcp
+  port: ${PORT}
+  timeout_secs: 120
+notes: 用户名与口令保存在实例目录的 .env（权限 0600）；数据在命名卷 <实例名>_mongo_data 中。

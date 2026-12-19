@@ -1,0 +1,59 @@
+# 加固 SSH。四项里至少填一项；留空表示不动那一项。
+#
+# danger: true——SSH 是远程入口，配错一行（尤其是关闭密码登录）就可能
+# 丢掉远程访问。必须经过二次确认。动作层在写盘前还会检查「关密码时至少
+# 有一把合法公钥」，并在 sshd -t / reload 失败时自动回滚。
+#
+# 允许来源写进面板块的一行 `AllowUsers *@CIDR ...`。主机主配置或
+# sshd_config.d/*.conf（面板 drop-in 除外）已有 AllowUsers/AllowGroups 时，
+# 面板拒绝设置非空列表：追加会叠加既有名单、可能放宽访问限制，必须先手工
+# 合并。清空（填 none）不受限制，并同样经过防失联快照与自动回滚。
+#
+# 为什么不给 rollback 步骤：写入、备份、校验、reload、回滚是一个原子过程，
+# 由 zaobot-playbook 的 sshconf 负责；把回滚拆成剧本步骤会与它的回滚路径打架。
+#
+# ADR-057：真实执行前先快照 sshd 配置并挂 N 秒自动回滚定时器。期间没有新的
+# 面板/SSH 登录，定时器会恢复快照并 reload；有人登录则视为确认。
+id: ssh_harden
+name: SSH 安全加固
+description: 修改 PermitRootLogin / PasswordAuthentication / PubkeyAuthentication / 来源白名单（AllowUsers）；写前备份，sshd -t 与 reload 失败自动回滚。
+category: 安全
+danger: true
+params:
+  - name: permit_root_login
+    label: root 登录
+    kind: string
+    help: 可选，yes / no / prohibit-password；留空表示不改
+    placeholder: prohibit-password
+  - name: password_authentication
+    label: 密码登录
+    kind: string
+    help: 可选，yes / no；设为 no 前必须已为 root 配置至少一把合法公钥
+    placeholder: "no"
+  - name: pubkey_authentication
+    label: 公钥登录
+    kind: string
+    help: 可选，yes / no；留空表示不改
+    placeholder: "yes"
+  - name: allowed_sources
+    label: 允许来源
+    kind: string
+    help: 可选，IPv4/IPv6 CIDR（单个 IP 按 /32 或 /128 处理），每行一个或用逗号分隔，最多 50 条；留空表示不改，填 none 表示清空；主机已有 AllowUsers/AllowGroups 时拒绝设置
+    placeholder: 203.0.113.0/24
+  - name: revert_after_secs
+    label: 自动回滚等待
+    kind: int
+    default: 600
+    help: 60-3600 秒；期间没有新的面板/SSH 登录将自动回滚本次变更
+steps:
+  - id: harden
+    name: 应用 SSH 加固
+    action: ssh_harden
+    args:
+      permit_root_login: "{{ params.permit_root_login }}"
+      password_authentication: "{{ params.password_authentication }}"
+      pubkey_authentication: "{{ params.pubkey_authentication }}"
+      allowed_sources: "{{ params.allowed_sources }}"
+      revert_after_secs: "{{ params.revert_after_secs }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 120

@@ -1,0 +1,60 @@
+# 降低进程优先级（renice）。
+#
+# nice 是**增量** 1..=19：动作层把当前 nice 加上该值并封顶 19，只允许降低
+# 优先级，不接受 0/负值/超过 19，也不能借此提升优先级。setpriority 前后
+# 各读一次 /proc/<pid>/stat 核对身份与 nice；nice 不符如实报告失败，无撤销。
+id: process_renice
+name: 降低进程优先级
+description: 把进程的 nice 增加 1-19（最多到 19），只降低优先级、不结束进程。真实执行需要当前密码。
+category: 进程
+danger: true
+reauth: true
+params:
+  - name: pid
+    label: 进程 PID
+    kind: int
+    required: true
+    placeholder: "12345"
+    help: "必须来自进程列表的 PID（2 及以上）；不接受 0/1/负数/列表/进程组"
+  - name: name
+    label: 进程名（comm）
+    kind: string
+    required: true
+    placeholder: sleep
+    help: "Linux comm 精确值，最多 64 个字符，不能有控制字符或首尾空白"
+  - name: start_ticks
+    label: 启动 tick
+    kind: int
+    required: true
+    help: "进程列表接口返回的 start_ticks（/proc/<pid>/stat 第 22 字段），用于防 PID 复用"
+  - name: start_time
+    label: 启动时间（epoch 秒）
+    kind: int
+    required: true
+    help: "由 btime 与 start_ticks 计算的启动时间，与 start_ticks 一起核对身份"
+  - name: nice
+    label: nice 增量
+    kind: int
+    required: true
+    placeholder: "5"
+    help: "1-19 的整数；在当前 nice 上增加并封顶 19（只降低优先级）"
+  - name: confirm
+    label: 确认（PID:comm）
+    kind: string
+    required: true
+    sensitive: true
+    placeholder: "12345:sleep"
+    help: "必须精确输入 PID:进程名（含冒号与空格，大小写敏感）；该值不进审计明文"
+steps:
+  - id: control
+    name: 调整 nice
+    action: process_control
+    args:
+      pid: "{{ params.pid }}"
+      name: "{{ params.name }}"
+      start_ticks: "{{ params.start_ticks }}"
+      start_time: "{{ params.start_time }}"
+      nice: "{{ params.nice }}"
+      confirm: "{{ params.confirm }}"
+      op: renice
+    timeout_secs: 10

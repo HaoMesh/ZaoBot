@@ -1,0 +1,33 @@
+# 停掉一个由面板管理的 compose 项目。
+#
+# `danger: true`：down 会停掉服务，`remove_volumes: true` 还会删命名卷。
+# 动作层只认参数；「要不要二次确认」由这个标记与前端负责（与其余危险剧本一致）。
+#
+# `compose_down` 默认不带 `-v`——卷里的数据没有第二份，删卷必须由用户
+# 明确勾选 remove_volumes。预演会额外输出一行「数据不可恢复」。
+id: compose_down
+name: 停止 Compose 项目
+description: 停止并移除项目的容器；可选择同时删除命名卷（数据不可恢复）。
+category: 容器
+danger: true
+params:
+  - name: project
+    label: 项目名
+    kind: string
+    required: true
+    placeholder: myapp
+    help: 只接受小写字母/数字/下划线/连字符
+  - name: remove_volumes
+    label: 同时删除命名卷
+    kind: bool
+    default: "false"
+    help: 勾选后执行 down -v；卷里的数据不可恢复
+steps:
+  - id: down
+    name: 停止并移除
+    action: compose_down
+    args:
+      project: "{{ params.project }}"
+      file: "{{ zaobot.compose_root }}/{{ params.project }}/compose.yaml"
+      remove_volumes: "{{ params.remove_volumes }}"
+    timeout_secs: 600

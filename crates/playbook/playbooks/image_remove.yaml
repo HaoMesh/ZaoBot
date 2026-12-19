@@ -1,0 +1,32 @@
+# 删除一个镜像。
+#
+# danger: true——镜像删掉要重新拉；如果还有容器引用它（非 force），docker 会拒绝。
+# confirm_only: 用户键入镜像引用/ID 已复核删除目标，不再要求当前密码；
+# danger 保持 true，前端仍显示危险标记并二次确认。
+# 接受镜像引用（nginx:1.27）或镜像 ID（sha256:… / 12 位以上十六进制）。
+id: image_remove
+name: 删除镜像
+description: 删除一个镜像（引用或 ID）；默认不强制，被容器占用时 docker 会拒绝。
+category: 容器
+danger: true
+confirm_only: true
+params:
+  - name: image
+    label: 镜像引用或 ID
+    kind: string
+    required: true
+    placeholder: nginx:1.27
+    help: name[:tag][@sha256:…]，或 sha256:… / 12 位以上的镜像 ID
+  - name: force
+    label: 强制删除
+    kind: bool
+    default: "false"
+    help: 勾选后执行 image rm -f；被容器引用的镜像会被强制移除
+steps:
+  - id: remove
+    name: 删除镜像
+    action: image_remove
+    args:
+      image: "{{ params.image }}"
+      force: "{{ params.force }}"
+    timeout_secs: 180

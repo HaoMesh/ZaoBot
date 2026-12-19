@@ -1,0 +1,38 @@
+锁已获取：test -p panel-server --filter routes_bots
+本次同步有 9 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  crates/server/src/assets.rs
+  docs/verify/zao-01/frf/backend/03.log
+  docs/verify/zao-01/frf/backend/04.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+  web-next/src/components/app-shell.tsx
+  web-next/src/lib/routes.ts
+  …另有 1 个，未逐一列出
+镜像同步：954 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.64s
+  … test 2.004s
+  … test 4.008s
+  … test 6.012s
+  … test 8.017s
+  … test 10.021s
+  … test 12.025s
+  … test 14.029s
+  … test 16.033s
+  … test 18.037s
+  … test 20.041s
+  … test 22.045s
+  … test 24.049s
+  … test 26.053s
+  … test 28.057s
+  … test 30.061s
+  … test 32.066s
+  … test 34.070s
+  … test 36.074s
+  … test 38.078s
+  … test 40.082s
+  [test] 通过  40.93s
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1472 filtered out; finished in 0.17s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 11 个测试

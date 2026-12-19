@@ -1,0 +1,26 @@
+# 删除一个数据卷。
+#
+# danger: true——卷里的数据没有第二份，删除不可恢复。ADR-015 要求输入卷名
+# 二次确认，前端按 danger 走既有确认流程。
+# confirm_only: 键入卷名已经复核了删除目标，不再要求当前密码；
+# danger 保持 true，前端仍显示危险标记并二次确认。
+id: volume_remove
+name: 删除数据卷
+description: 删除一个命名数据卷；其中的数据不可恢复。被容器占用时 docker 会拒绝。
+category: 容器
+danger: true
+confirm_only: true
+params:
+  - name: volume
+    label: 卷名
+    kind: string
+    required: true
+    placeholder: app_data
+    help: 只接受字母数字与 _ . -；动作层按 VolumeName 校验
+steps:
+  - id: remove
+    name: 删除数据卷
+    action: volume_remove
+    args:
+      volume: "{{ params.volume }}"
+    timeout_secs: 120

@@ -1,0 +1,54 @@
+PASS isolated instance login
+PASS provider list excludes key material
+PASS tool catalog is explicitly global and not Bot authorization
+PASS fresh instance has default Bot with inherited limits
+PASS default Bot deletion protected
+PASS create Bot accepts multiline instructions
+PASS Bot limit explicit value is stored
+PASS Bot limit explicit null restores inheritance
+PASS Bot limit omitted sibling is preserved
+PASS legacy NULL session resolves to default Bot
+PASS create multiline memory
+PASS second Bot memory is separate
+PASS secret-shaped memory rejected without echo
+PASS memory PATCH omitted fields preserved
+PASS memory explicit null source accepted
+PASS routine definition saves enabled and remains dormant
+PASS routine PATCH omitted schedule/enabled preserved
+PASS routine explicit null clears schedule
+PASS archive disables routine in same update
+PASS archived Bot rejects new routine
+PASS archived Bot rejects routine update
+PASS archived Bot rejects chat
+PASS unknown Bot is 404
+PASS Bot A chat SSE carries Bot and session ownership
+PASS Bot B chat SSE carries distinct Bot ownership
+PASS legacy client without bot_id still chats
+PASS cross-Bot session detail is 404
+PASS Bot with session cannot be deleted
+PASS cancel wrong Bot is 404 and correct Bot succeeds
+PASS API Key cannot access Bot management
+PASS provider fixed by Bot cannot be deleted
+PASS Bot provider can be cleared
+PASS unreferenced provider can be deleted
+PASS provider can be recreated after unreferenced delete
+PASS isolated custom read-only playbook imported
+PASS direct run response redacts ordinary secret param
+PASS direct run secret absent from isolated SQLite bytes and WAL
+PASS cross-user Bot memory is 404
+PASS cross-user session detail is 404
+PASS cross-user run list excludes foreign Bot
+PASS cross-user run detail is 404
+PASS cross-user draft list excludes foreign Bot
+PASS cross-user draft detail is 404
+PASS cross-user run cancel is 404
+PASS cross-user run ack is 404
+PASS legacy NULL run remains readable by creator
+PASS legacy NULL run is 404 for another user
+PASS legacy NULL draft remains readable by creator
+PASS legacy NULL draft is 404 for another user
+PASS Bot creation/chat audit carries Bot attribution
+PASS Bot A model context contains only A memory
+PASS Bot B model context contains only B memory
+PASS live canary absent from model requests
+SUMMARY 53/53 passed

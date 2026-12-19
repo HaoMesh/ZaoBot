@@ -1,0 +1,36 @@
+# 启动一个 Docker 宿主机上已有的 Compose 项目（单步、原地操作）。
+#
+# **工具型放开**：`file` 来自容器接口（容器标签
+# `com.docker.compose.project.config_files` 的真实路径），engine 在 allow_host
+# 模式下跳过「必须在 zaobot.compose_root 之下」，但仍然要求：绝对路径、文件已
+# 存在、父目录名与 project 一致、不是软链、.yaml/.yml 结尾；up/pull 还会按
+# 面板项目同一套 A 规则复检盘上的内容。
+#
+# 面板不移动、不改写这个项目的任何文件；卸载面板不会停止这些容器。
+id: compose_host_up
+name: 启动宿主 Compose 项目
+description: 原地启动 Docker 宿主机上已有的 Compose 项目；不移动、不改写 compose 文件，面板卸载不会停止这些容器。
+category: 容器
+danger: false
+reauth: true
+params:
+  - name: project
+    label: 项目名
+    kind: string
+    required: true
+    placeholder: myapp
+    help: Docker Compose 项目名；必须与 compose 文件所在目录同名
+  - name: file
+    label: compose 配置文件
+    kind: string
+    required: true
+    help: 容器接口给出的真实配置路径（不一定是 compose.yaml）；engine 会校验路径与内容
+steps:
+  - id: up
+    name: 原地启动项目
+    action: compose_up
+    args:
+      project: "{{ params.project }}"
+      file: "{{ params.file }}"
+      allow_host: "true"
+    timeout_secs: 600

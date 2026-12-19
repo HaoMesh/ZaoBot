@@ -1,0 +1,69 @@
+ZAO-01V null PATCH gates 2026-12-11T00:02:48+08:00
+
+锁已获取：test -p panel-server --filter bot_patch_decoder
+本次同步有 3 个文件内容变化
+  .playwright-cli/page-2026-12-10T16-02-14-266Z.yml
+  crates/server/src/routes_bots.rs
+  docs/verify/zao-01/frf/backend/null-patch-regression.log
+镜像同步：1071 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.70s
+  … test 2.004s
+  … test 4.008s
+  … test 6.012s
+  … test 8.016s
+  … test 10.020s
+  … test 12.025s
+  … test 14.029s
+  … test 16.033s
+  … test 18.037s
+  … test 20.041s
+  … test 22.045s
+  … test 24.049s
+  … test 26.053s
+  … test 28.058s
+  … test 30.062s
+  … test 32.066s
+  … test 34.070s
+  … test 36.074s
+  … test 38.078s
+  … test 40.083s
+  [test] 通过  40.69s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1495 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1 个测试
+锁已获取：test -p panel-server --filter bot_memory_ownership
+本次同步有 3 个文件内容变化
+  .playwright-cli/page-2026-12-10T16-03-30-570Z.yml
+  docs/verify/zao-01/browser-memory-default-1440.png
+  docs/verify/zao-01/frf/backend/null-patch-regression.log
+镜像同步：1072 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.69s
+  … test 2.004s
+  [test] 通过  2.36s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1495 filtered out; finished in 0.02s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1 个测试
+锁已获取：test -p panel-server --filter bot_routines_are
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/null-patch-regression.log
+镜像同步：1072 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.69s
+  … test 2.004s
+  [test] 通过  2.38s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1495 filtered out; finished in 0.02s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1 个测试
+锁已获取：test -p panel-server --filter bot_crud_capabilities
+本次同步有 1 个文件内容变化
+  docs/verify/zao-01/frf/backend/null-patch-regression.log
+镜像同步：1072 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.69s
+  … test 2.004s
+  [test] 通过  2.38s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1495 filtered out; finished in 0.02s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 1 个测试

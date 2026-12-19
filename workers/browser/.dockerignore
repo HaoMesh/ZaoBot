@@ -1,0 +1,9 @@
+# Context for `podman build` (workers/browser/build-image.sh). Runtime state
+# and local test fixtures never enter the image.
+Dockerfile
+.dockerignore
+README.md
+build-image.sh
+image.lock
+node_modules
+test

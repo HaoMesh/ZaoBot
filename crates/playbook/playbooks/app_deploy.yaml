@@ -1,0 +1,57 @@
+# 从内置 catalog 部署一个 Docker 应用（ADR-025）。
+#
+# 参数 `params` 是 JSON 字符串，整体标记为 sensitive：它里面可能有数据库口令。
+# 引擎会把 runs.params、审计 detail、执行报告与 SSE 里的这个值统一替换成
+# <redacted>；动作自己也不会把参数值写进 text/fields/plan。
+#
+# 实例目录 `<data_dir>/apps/<instance>` 由动作计算，剧本只透传
+# `zaobot.data_dir`。与 compose_apply 的分界线：应用商店的 compose 来自
+# 内置 catalog 并经过安全检查，用户不能直接贴 compose。
+id: app_deploy
+name: 部署应用
+description: 按内置 catalog 的 manifest 校验参数、渲染 compose 并启动实例；支持 redeploy 保留数据。
+category: 应用
+danger: false
+params:
+  - name: app
+    label: 应用
+    kind: string
+    required: true
+    placeholder: redis
+    help: catalog 里的应用 id（redis / postgres / uptime-kuma / whoami）
+  - name: instance
+    label: 实例名
+    kind: string
+    default: ""
+    help: 留空 = 应用 id；只接受小写字母/数字/下划线/连字符，同时用作 compose 项目名
+  - name: params
+    label: 参数 JSON
+    kind: string
+    required: false
+    default: "{}"
+    sensitive: true
+    help: 形如 {"PORT":"6379","REDIS_PASSWORD":"…"}；按 manifest 校验后写入 .env（0600）
+  - name: mode
+    label: 模式
+    kind: string
+    default: deploy
+    help: deploy 首次安装；redeploy 复用现有卷并把旧 compose/.env 备份为 .prev
+  - name: image_mirror
+    label: 镜像加速
+    kind: string
+    required: false
+    default: ""
+    help: 可选的公开镜像代理（如 docker.m.daocloud.io / docker.1ms.run）；留空用官方源。redeploy 缺省时沿用实例 .env；第三方代理不校验镜像内容。
+steps:
+  - id: deploy
+    name: 部署 {{ params.app }}
+    action: app_deploy
+    args:
+      app: "{{ params.app }}"
+      instance: "{{ params.instance }}"
+      params: "{{ params.params }}"
+      mode: "{{ params.mode }}"
+      image_mirror: "{{ params.image_mirror }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    # 首次拉镜像可能很慢；动作内部对 compose up 给 600s，这里再放宽。
+    timeout_secs: 900

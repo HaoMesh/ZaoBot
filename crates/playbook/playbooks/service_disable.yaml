@@ -1,0 +1,32 @@
+# 取消服务开机自启。
+#
+# disable 不会立即停止服务；但机器重启后它可能不会自动恢复——这是一个
+# 容易误解的后果，界面与描述都写明。必须再次输入完整 unit 名（confirm_unit）。
+id: service_disable
+name: 取消服务开机自启
+description: 只取消开机自启，不会立即停止服务；但机器重启后它可能不会自动恢复。真实执行需要当前密码，并再次输入完整服务名。
+category: 服务
+danger: true
+reauth: true
+params:
+  - name: unit
+    label: systemd 服务单元
+    kind: unit
+    required: true
+    placeholder: nginx.service
+    help: "完整单元名，必须恰好包含一个 .service 后缀（例如 nginx.service）"
+  - name: confirm_unit
+    label: 再次输入服务名
+    kind: string
+    required: true
+    placeholder: nginx.service
+    help: "为防止误操作，请再次输入完整服务名，必须与上一个字段完全一致"
+steps:
+  - id: control
+    name: 取消开机自启
+    action: service_control
+    args:
+      unit: "{{ params.unit }}"
+      op: disable
+      confirm_unit: "{{ params.confirm_unit }}"
+    timeout_secs: 90

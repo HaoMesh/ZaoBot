@@ -1,0 +1,14 @@
+[package]
+name = "zaobot-appstore"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-docker.workspace = true
+zaobot-sites.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+rand.workspace = true

@@ -1,0 +1,9 @@
+[Unit]
+Description=ZaoBot scheduled jobs tick
+After=zaobot.service
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/systemctl kill --signal=SIGUSR1 --kill-whom=main zaobot.service
+TimeoutStartSec=10
+NoNewPrivileges=true

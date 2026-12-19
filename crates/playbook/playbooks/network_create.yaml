@@ -1,0 +1,24 @@
+# 创建一个 docker bridge 网络。
+#
+# 低风险：不停止容器、不改已有网络。同名网络已存在时 docker 会拒绝，
+# 错误首行原样展示。argv 固定为 `docker network create --driver bridge <name>`，
+# 不接受任何额外 flags；名字在动作层按 NetworkName 校验。
+id: network_create
+name: 创建网络
+description: 创建一个 docker bridge 网络；同名网络已存在时 docker 拒绝。
+category: 容器
+danger: false
+params:
+  - name: name
+    label: 网络名
+    kind: string
+    required: true
+    placeholder: frontend
+    help: 只接受字母数字与 _ . -；动作层按 NetworkName 校验
+steps:
+  - id: create
+    name: 创建网络
+    action: network_create
+    args:
+      name: "{{ params.name }}"
+    timeout_secs: 120

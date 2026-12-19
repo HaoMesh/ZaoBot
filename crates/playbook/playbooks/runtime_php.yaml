@@ -1,0 +1,35 @@
+# 受控运行时安装：PHP（发行版单版本 / Debian SURY 多版本）。
+#
+# 单版本只装发行版仓库里的 php-fpm / php-cli 与常用扩展，扩展逐个单独安装，
+# 失败只警告。多版本仅在 Debian 上使用内嵌公钥的 SURY 仓库：必须显式传
+# repo_consent=true，先写 keyring/sources 再 apt-get update/install；不执行
+# 远程脚本，只装不删，不改已有包的版本。
+#
+# `danger: true`：会改变系统包集合、拉起 FPM 单元（由包自身 postinst 决定）。
+id: runtime_php
+name: 安装 PHP（单版本 / 多版本）
+description: 安装发行版 PHP，或在 Debian 上从 SURY 安装指定版本（需显式同意第三方仓库）；只装不删。
+category: 运行时
+danger: true
+reauth: true
+params:
+  - name: version
+    label: PHP 版本
+    kind: string
+    default: ""
+    help: 留空安装发行版单版本；填 8.5/8.4/8.3/8.2/8.1 时走 Debian SURY 多版本
+  - name: repo_consent
+    label: 同意添加 SURY 仓库
+    kind: bool
+    default: "false"
+    help: 多版本必须为 true；面板内置 packages.sury.org 公钥，不接受其它仓库地址
+steps:
+  - id: install
+    name: 安装并验证 PHP-FPM
+    action: runtime_install
+    args:
+      runtime: php
+      version: "{{ params.version }}"
+      repo_consent: "{{ params.repo_consent }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 3600

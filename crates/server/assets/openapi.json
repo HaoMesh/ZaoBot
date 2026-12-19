@@ -1,0 +1,953 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ZaoBot Public API",
+    "version": "0.0.0",
+    "description": "ZaoBot 公开 API（API Key 面）。认证方式：`Authorization: Bearer zb_...` 或 `X-API-Key: zb_...`。可用 scope：`read`（只读白名单）、`backups`（触发 site_backup / db_dump 并读取运行记录与事件）、`propose`（仅 MCP：创建待人工批准的提案）与 `execute`（仅 MCP：执行低风险剧本）。`propose`/`execute` 只作用于 `POST /api/mcp`，不在本文件中描述。未列入本文件的端点不属于 API Key 公开面。MCP 端点 `POST /api/mcp` 使用 JSON-RPC 2.0，不在本 OpenAPI 文档中描述。"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "公开健康检查，无需认证。"
+    },
+    {
+      "name": "Read",
+      "description": "需要 `read` scope 的只读查询。"
+    },
+    {
+      "name": "Backups",
+      "description": "需要 `backups` scope 的备份触发与运行记录读取。"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "operationId": "getHealth",
+        "summary": "健康检查（公开）",
+        "description": "公开只读端点，不需要 API Key。返回面板存活状态、版本与运行时长。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "面板健康",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getMe",
+        "summary": "当前 API Key 身份",
+        "description": "返回 API Key 映射的身份。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "当前身份",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "user"
+                  ],
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/Identity"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getOverview",
+        "summary": "总览",
+        "description": "主机与面板状态聚合。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "总览对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/sites": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "listSites",
+        "summary": "站点列表",
+        "description": "已纳管站点列表与站点根目录信息。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "站点列表对象（通常含 `items` 数组，字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/sites/{domain}": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getSite",
+        "summary": "站点详情",
+        "description": "按域名读取单个站点。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，404 表示站点不存在。",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "description": "站点域名，例如 example.com",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "站点对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/apps": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "listApps",
+        "summary": "应用商店目录",
+        "description": "应用商店应用清单与安装状态。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "应用目录对象（通常含 `items` 数组，字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/apps/instances": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "listAppInstances",
+        "summary": "已部署应用实例",
+        "description": "已登记的应用实例与运行状态。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "实例列表对象（通常含 `items` 数组，字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/apps/{id}": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getApp",
+        "summary": "应用详情",
+        "description": "按应用 id 读取 manifest、已安装实例与可用性。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，404 表示应用不存在。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "应用 id，例如 postgres",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "应用详情对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/db/sources": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "listDbSources",
+        "summary": "数据库来源",
+        "description": "统一数据库来源视图（本机 / Docker 受管 / 远程手工）。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "数据库来源对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/db/bindings": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "listDbBindings",
+        "summary": "数据库与应用绑定",
+        "description": "数据库来源与应用之间的绑定关系。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "绑定列表对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/runtimes": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getRuntimes",
+        "summary": "运行时状态",
+        "description": "Docker / PHP / Node 等运行时的只读状态。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "responses": {
+          "200": {
+            "description": "运行时对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/runtimes/php/extensions": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getPhpExtensions",
+        "summary": "PHP 扩展状态",
+        "description": "指定 PHP 版本的已加载扩展与 ini 信息。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，400 表示 version 缺失或格式非法。",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "description": "PHP 版本，形如 8.2",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$",
+              "example": "8.2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PHP 扩展状态对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/runtimes/php/extension-catalog": {
+      "get": {
+        "tags": [
+          "Read"
+        ],
+        "operationId": "getPhpExtensionCatalog",
+        "summary": "PHP 扩展目录",
+        "description": "指定 PHP 版本的可用扩展目录与安装状态。需要 `read` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，400 表示 version 缺失或格式非法。",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "description": "PHP 版本，形如 8.2",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$",
+              "example": "8.2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PHP 扩展目录对象（字段可能随版本扩展）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LooseObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "get": {
+        "tags": [
+          "Read",
+          "Backups"
+        ],
+        "operationId": "listRuns",
+        "summary": "运行记录列表",
+        "description": "最近的剧本运行记录。需要 `read` 或 `backups` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回条数，默认 20，范围 1-200",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 20
+            }
+          },
+          {
+            "name": "playbook_id",
+            "in": "query",
+            "required": false,
+            "description": "只返回指定剧本的运行记录",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "运行记录列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/runs/{id}": {
+      "get": {
+        "tags": [
+          "Read",
+          "Backups"
+        ],
+        "operationId": "getRun",
+        "summary": "运行记录详情",
+        "description": "按 id 读取一条运行记录。需要 `read` 或 `backups` scope；401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，404 表示记录不存在。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "运行 id，例如 r_0123456789abcdef",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "运行记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/playbooks/site_backup/run": {
+      "post": {
+        "tags": [
+          "Backups"
+        ],
+        "operationId": "runSiteBackup",
+        "summary": "触发站点备份",
+        "description": "执行内置 `site_backup` 剧本。需要 `backups` scope；`detach=true` 时立即返回 202，客户端随后用运行记录或事件流轮询。401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "执行完成（`detach=false`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已受理（`detach=true`），运行在后台继续",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/playbooks/db_dump/run": {
+      "post": {
+        "tags": [
+          "Backups"
+        ],
+        "operationId": "runDbDump",
+        "summary": "触发数据库导出",
+        "description": "执行内置 `db_dump` 剧本。需要 `backups` scope；`detach=true` 时立即返回 202，客户端随后用运行记录或事件流轮询。401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "执行完成（`detach=false`）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已受理（`detach=true`），运行在后台继续",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/runs/{id}/events": {
+      "get": {
+        "tags": [
+          "Backups"
+        ],
+        "operationId": "runEvents",
+        "summary": "运行事件流（SSE）",
+        "description": "订阅一次运行的事件流（`text/event-stream`，事件名 `run`，data 为 JSON）。需要 `backups` scope。运行中先重放历史再跟随，收到 finished 后结束；已结束的运行返回一条 snapshot。401 表示 API Key 无效、已过期或已撤销，403 表示 Key 缺少 scope，404 表示记录不存在。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "运行 id，例如 r_0123456789abcdef",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE 事件流",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-Sent Events：事件名 run，data 为 JSON（queued / started / step_started / step_finished / rollback_finished / finished / snapshot / resync）"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "ZaoBot API Key",
+        "description": "`Authorization: Bearer zb_...`"
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "`X-API-Key: zb_...`，兼容 Authorization Bearer。"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "请求参数非法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "API Key 缺失、无效、已过期或已撤销",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "API Key 缺少所需 scope",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "可读错误信息"
+          },
+          "hint": {
+            "type": "string",
+            "description": "可选的处置提示"
+          },
+          "code": {
+            "type": "string",
+            "description": "可选的稳定错误码"
+          }
+        }
+      },
+      "Identity": {
+        "type": "object",
+        "required": [
+          "user_id",
+          "username"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "description": "API Key 创建者对应的用户 id"
+          },
+          "username": {
+            "type": "string",
+            "description": "API Key 身份，形如 api:<名称>"
+          }
+        }
+      },
+      "RunRequest": {
+        "type": "object",
+        "required": [
+          "params"
+        ],
+        "properties": {
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "剧本参数；敏感参数由执行层脱敏，不落库。"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "只出计划，不改动系统"
+          },
+          "detach": {
+            "type": "boolean",
+            "default": false,
+            "description": "立即返回 202，客户端随后轮询运行记录或事件流"
+          }
+        },
+        "description": "触发备份剧本的请求。API Key 不接受需要当前账户口令的剧本。"
+      },
+      "RunView": {
+        "type": "object",
+        "required": [
+          "id",
+          "playbook_id",
+          "playbook_name",
+          "status",
+          "dry_run",
+          "trigger",
+          "started_at",
+          "username",
+          "params",
+          "report"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "playbook_id": {
+            "type": "string"
+          },
+          "playbook_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "queued / running / ok / failed / cancelled / interrupted"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "trigger": {
+            "type": "string",
+            "description": "manual / schedule / draft 等触发来源"
+          },
+          "started_at": {
+            "type": "integer",
+            "description": "Unix 秒"
+          },
+          "finished_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix 秒；未结束时为 null"
+          },
+          "username": {
+            "type": "string",
+            "description": "浏览器会话为用户名；API Key 为 api:<名称>"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "脱敏后的执行参数"
+          },
+          "report": {
+            "description": "执行步骤报告（JSON，已脱敏；通常为数组）"
+          },
+          "acked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "人工确认时间；未确认为 null"
+          }
+        }
+      },
+      "RunResponse": {
+        "type": "object",
+        "required": [
+          "run"
+        ],
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/RunView"
+          }
+        }
+      },
+      "RunList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunView"
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "description": "面板版本"
+          },
+          "uptime_secs": {
+            "type": "integer",
+            "description": "进程运行时长（秒）"
+          }
+        },
+        "additionalProperties": true
+      },
+      "LooseObject": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "宽松对象：字段可能随版本扩展，客户端应忽略未知字段。"
+      }
+    }
+  }
+}

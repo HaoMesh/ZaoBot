@@ -1,0 +1,38 @@
+# 卸载一个应用实例（ADR-025 §1.4 的两步）。
+#
+# purge=false：compose down，容器与网络删除，命名卷与目录保留。
+# purge=true ：先做站点引用检查（kind=proxy 的上游端口命中实例端口就拒绝），
+#              再 compose down --volumes 并删除实例目录。
+#
+# `danger: true`：purge=true 会删数据，必须按危险剧本二次确认。
+id: app_destroy
+name: 卸载应用
+description: 停止并移除应用容器（保留数据）；purge=true 时先检查站点引用，再删除命名卷与目录。
+category: 应用
+danger: true
+params:
+  - name: app
+    label: 应用
+    kind: string
+    required: true
+    placeholder: redis
+  - name: instance
+    label: 实例名
+    kind: string
+    default: ""
+    help: 留空 = 应用 id
+  - name: purge
+    label: 彻底删除（含卷与目录）
+    kind: bool
+    default: "false"
+    help: 勾选前会检查是否有站点的反代上游还指向这个实例的端口
+steps:
+  - id: destroy
+    name: 卸载 {{ params.instance }}
+    action: app_destroy
+    args:
+      app: "{{ params.app }}"
+      instance: "{{ params.instance }}"
+      purge: "{{ params.purge }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 900

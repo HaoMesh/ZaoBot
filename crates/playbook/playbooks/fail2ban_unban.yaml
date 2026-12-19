@@ -1,0 +1,32 @@
+# 解封一个 IP。非危险：解封只放开一个地址，不扩大攻击面。
+#
+# fail2ban-client set zaobot-sshd|zaobot-waf unbanip <ip>。
+id: fail2ban_unban
+name: fail2ban 解封 IP
+description: 从 zaobot-sshd 或 zaobot-waf 的封禁列表里移除一个 IP。
+category: 安全
+danger: false
+# 解封可让攻击者 IP 重新访问；动作 f2b_unban 已在 ACTION_REAUTH 里，
+# 这里显式写出让意图可见（C2b）。
+reauth: true
+params:
+  - name: jail
+    label: 防护对象
+    kind: string
+    required: true
+    placeholder: sshd
+    help: sshd 或 waf
+  - name: ip
+    label: IP 地址
+    kind: string
+    required: true
+    placeholder: 203.0.113.9
+    help: IPv4 或 IPv6
+steps:
+  - id: unban
+    name: 解封 IP
+    action: f2b_unban
+    args:
+      jail: "{{ params.jail }}"
+      ip: "{{ params.ip }}"
+    timeout_secs: 60

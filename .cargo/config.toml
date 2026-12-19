@@ -1,0 +1,9 @@
+[build]
+# 开发/测试缓存放在独立磁盘；增量缓存曾把 NAS 的 /app 分区涨到 100%。
+incremental = false
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0

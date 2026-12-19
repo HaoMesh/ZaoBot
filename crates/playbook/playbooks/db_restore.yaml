@@ -1,0 +1,48 @@
+# 数据库：恢复。未压缩的 `.sql` 经 stdin 喂给 `mysql <db>`，上限 64 MB；
+# 更大的备份请在命令行恢复（流式 stdin 是 M17-02b 的范围）。
+# 用备份覆盖现有库是破坏性的，标记 danger。注意 clean 的真实语义：pg_restore
+# 只对备份归档里包含的对象做 DROP/CREATE，不会清空目标库，也不会删除备份
+# 之外的表；对已有库仍可能破坏同名对象。
+id: db_restore
+name: 恢复数据库
+description: 用备份文件恢复一个库。MySQL 经 stdin 回放未压缩的 .sql（上限 64 MB）；PostgreSQL 用 pg_restore 直接读 .dump（自定义格式）。clean 只替换备份归档里已有的对象，不会清空库。
+category: 数据库
+danger: true
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 pg_restore（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: database
+    label: 目标库
+    required: true
+    placeholder: mydb
+    help: 备份里的表与数据会覆盖这个库的现有内容
+  - name: dump_file
+    label: 备份文件名
+    required: true
+    placeholder: mydb-20261123.sql
+    help: 只能是面板备份目录里的文件名（不能带 /）；MySQL 恢复 .sql（未压缩，超过 64 MB 请走命令行），PostgreSQL 恢复 .dump
+  - name: clean
+    label: 先替换备份中已有的对象
+    kind: bool
+    default: false
+    help: 仅 PostgreSQL：恢复前加 --clean --if-exists，只对备份归档里包含的对象做 DROP/CREATE（同名表会被替换）；不会清空目标库，也不会删除备份之外的表；对已有库仍可能破坏同名对象；MySQL 不支持
+steps:
+  - id: restore
+    name: 恢复
+    action: db_restore
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      database: "{{ params.database }}"
+      dump_file: "{{ params.dump_file }}"
+      clean: "{{ params.clean }}"
+    timeout_secs: 3600

@@ -1,0 +1,43 @@
+# 重启容器并确认它真的回来了。
+#
+# 与 service_restart 同一个思路：不信 `docker restart` 的返回码，
+# 而是重启后再 inspect 一次状态、抓最近日志。
+id: docker_restart
+name: 重启容器
+description: 记录重启前状态 → 重启 → 确认运行中 → 抓最近日志。
+category: 容器
+params:
+  - name: container
+    label: 容器名
+    kind: string
+    required: true
+    placeholder: nginx
+    help: 容器名或 ID，只接受字母数字与 _ . -
+steps:
+  - id: before
+    name: 重启前状态
+    action: docker_status
+    args:
+      container: "{{ params.container }}"
+
+  - id: restart
+    name: 重启
+    action: docker_ctl
+    args:
+      container: "{{ params.container }}"
+      verb: restart
+    timeout_secs: 180
+
+  - id: after
+    name: 重启后状态
+    action: docker_status
+    args:
+      container: "{{ params.container }}"
+
+  - id: logs
+    name: 最近日志
+    action: docker_logs
+    args:
+      container: "{{ params.container }}"
+      lines: "30"
+    on_error: continue

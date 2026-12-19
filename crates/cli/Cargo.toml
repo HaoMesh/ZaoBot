@@ -1,0 +1,32 @@
+[package]
+name = "zaobot-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "zaobot"
+path = "src/main.rs"
+
+[dependencies]
+zaobot-core.workspace = true
+zaobot-server.workspace = true
+zaobot-backup.workspace = true
+zaobot-playbook.workspace = true
+zaobot-tools.workspace = true
+axum.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+aes-gcm.workspace = true
+argon2.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+rpassword.workspace = true
+libc.workspace = true

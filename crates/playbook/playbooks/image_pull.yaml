@@ -1,0 +1,22 @@
+# 从仓库拉取一个镜像。会改内容，但不动任何运行中的服务，danger: false。
+# 标签缺省时由 docker 取 latest。
+id: image_pull
+name: 拉取镜像
+description: 从仓库拉取一个镜像；引用可以是 name[:tag][@sha256:…]。
+category: 容器
+danger: false
+params:
+  - name: image
+    label: 镜像引用
+    kind: string
+    required: true
+    placeholder: nginx:1.27
+    help: name[:tag][@sha256:…]；动作层按 ImageRef 校验，非法引用不传给 docker
+steps:
+  - id: pull
+    name: 拉取镜像
+    action: docker_pull
+    args:
+      image: "{{ params.image }}"
+    # 大镜像慢网络：10 分钟
+    timeout_secs: 600

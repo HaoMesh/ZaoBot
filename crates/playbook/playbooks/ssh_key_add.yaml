@@ -1,0 +1,30 @@
+# 给 root 或指定用户添加一把公钥。
+#
+# danger: true——往 authorized_keys 写东西等于增加一条进入该用户的路径，
+# 必须二次确认。动作层校验类型前缀（ssh-ed25519 / ssh-rsa / ecdsa-sha2-* /
+# sk-*）、长度与控制字符，文件以 0600 原子写入，目录 0700；生产环境把
+# .ssh 与文件交给目标用户。
+id: ssh_key_add
+name: 添加 SSH 公钥
+description: 向 root 或指定用户的 authorized_keys 追加一把公钥；四类合法前缀、去重、0600 原子写。
+category: 安全
+danger: true
+params:
+  - name: pubkey
+    label: 公钥
+    kind: string
+    required: true
+    placeholder: ssh-ed25519 AAAAC3Nza... user@host
+    help: 一整行 OpenSSH 公钥（类型 + base64 + 可选注释），不接受换行或控制字符
+  - name: user
+    label: 目标用户
+    kind: string
+    help: 留空为 root；只支持 root 或 UID≥1000 且有 home 的可登录用户
+steps:
+  - id: add_key
+    name: 添加公钥
+    action: ssh_key_add
+    args:
+      pubkey: "{{ params.pubkey }}"
+      user: "{{ params.user }}"
+    timeout_secs: 30

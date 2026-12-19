@@ -1,0 +1,14 @@
+锁已获取：test -p panel-core
+本次同步有 3 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  crates/core/src/db.rs
+  docs/verify/zao-01/frf/backend/core-full-retry.log
+镜像同步：969 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  … test 4.011s
+  … test 6.016s
+  [test] 通过  6.46s
+  test result: ok. 203 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 203 个测试

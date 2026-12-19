@@ -1,0 +1,13 @@
+
+> panel-web-next@0.0.0 build
+> tsc --noEmit && vite build
+
+src/components/ui/sonner.tsx(2,54): error TS2307: Cannot find module 'sonner' or its corresponding type declarations.
+src/pages/files/perf-bench.test.tsx(41,7): error TS2740: Type '{ onOpen: () => void; onRename: () => void; onCopy: () => void; onChmod: () => void; onCompress: () => void; onExtract: () => void; onDelete: () => void; onDownload: () => void; }' is missing the following properties from type 'Omit<RowActionsProps, "entry" | "rowActive" | "onMenuClose" | "currentPath">': onMove, onProperties, onOpenInNewTab, onOpenTerminal, and 3 more.
+src/pages/files/project-search.tsx(19,20): error TS2305: Module '"@/lib/files"' has no exported member 'contentSearch'.
+src/pages/files/project-search.tsx(19,40): error TS2305: Module '"@/lib/files"' has no exported member 'ContentHit'.
+src/pages/files/project-search.tsx(69,16): error TS7006: Parameter 'report' implicitly has an 'any' type.
+src/pages/files/project-search.tsx(75,17): error TS7006: Parameter 'reason' implicitly has an 'any' type.
+src/pages/playbooks/index.tsx(429,9): error TS2322: Type '{ open: boolean; playbook: PlaybookListItem | null; mode: "dry" | "run"; onOpenChange: (value: boolean) => void; onFinished: (_run: RunRecord | null) => void; onSchedule: (playbook: any) => void; }' is not assignable to type 'IntrinsicAttributes & PlaybookRunDialogProps'.
+  Property 'onSchedule' does not exist on type 'IntrinsicAttributes & PlaybookRunDialogProps'.
+src/pages/playbooks/index.tsx(429,22): error TS7006: Parameter 'playbook' implicitly has an 'any' type.

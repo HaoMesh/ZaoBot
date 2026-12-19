@@ -1,0 +1,70 @@
+# 关闭 WAF：把 http.conf / server.conf 写成中性注释版，然后 nginx -t + reload。
+#
+# **不移除 include 行**。文件还在、行为中性；站点模板里那行
+# `include {{ zaobot.data_dir }}/waf/server.conf;` 继续有效、无副作用。
+# 黑白名单（ip-lists.conf）保留——「只封 IP、不开 WAF」仍然工作。
+id: waf_disable
+name: 关闭 WAF
+description: 把 WAF 配置写成中性注释版并 reload；include 行与 IP 名单保留。
+category: 安全
+danger: false
+# 关闭 WAF = 撤掉 HTTP 层唯一拦截控制；动作层识别不出，显式 opt-in（C2b）。
+reauth: true
+requires:
+  adopted: nginx
+params:
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+steps:
+  - id: ensure_dir
+    name: 准备 WAF 目录
+    action: mkdir_p
+    args:
+      path: "{{ zaobot.data_dir }}/waf"
+
+  - id: write_http
+    name: 写入中性 http.conf
+    action: file_write
+    args:
+      path: "{{ zaobot.data_dir }}/waf/http.conf"
+      mode: "0644"
+      content: |
+        # 由 ZaoBot 生成（WAF v1）—— 手改会被下一次应用覆盖
+        # WAF 已关闭：仅保留中性的响应头设置
+        server_tokens off;
+
+        include "{{ zaobot.data_dir }}/waf/ip-lists.conf";
+    rollback:
+      action: file_restore
+      args:
+        path: "{{ zaobot.data_dir }}/waf/http.conf"
+        backup: "{{ steps.write_http.backup }}"
+
+  - id: write_server
+    name: 写入中性 server.conf
+    action: file_write
+    args:
+      path: "{{ zaobot.data_dir }}/waf/server.conf"
+      mode: "0644"
+      content: |
+        # 由 ZaoBot 生成（WAF v1）—— 手改会被下一次应用覆盖
+        # WAF 已关闭：站点 include 本文件不产生任何拦截、限流或日志
+    rollback:
+      action: file_restore
+      args:
+        path: "{{ zaobot.data_dir }}/waf/server.conf"
+        backup: "{{ steps.write_server.backup }}"
+
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"

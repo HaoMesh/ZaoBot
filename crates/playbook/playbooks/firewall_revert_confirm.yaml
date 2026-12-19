@@ -1,0 +1,24 @@
+# 确认保留刚才的防火墙变更：取消自动回滚定时器并删除待回滚记录。
+#
+# danger + reauth——确认之后就没有自动兜底了；如果这次变更是误操作，
+# 你将失去「等它自己退回去」这条退路。
+id: firewall_revert_confirm
+name: 确认保留防火墙变更
+description: 取消自动回滚定时器，保留刚才的防火墙变更。需要当前密码。
+category: 安全
+danger: true
+reauth: true
+params:
+  - name: id
+    label: 待回滚记录 ID
+    kind: string
+    required: true
+    help: 16 位十六进制，来自 GET /api/firewall/pending
+steps:
+  - id: confirm
+    name: 取消自动回滚
+    action: firewall_revert_confirm
+    args:
+      id: "{{ params.id }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 30

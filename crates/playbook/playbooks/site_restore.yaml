@@ -1,0 +1,82 @@
+# 站点恢复：pre-restore 备份 → 安全解压覆盖 → 校验 → 重载 → 断言。
+#
+# 写文件与校验必须是一体：只解压不 nginx_test，坏配置要等用户下一次访问
+# 才发现；只 test 不 reload，盘面变了但 nginx 还在用内存里的旧配置。
+#
+# **失败不自动还原。** `restore` 步骤刻意不声明回滚：覆盖已经发生，自动
+# 还原会在 nginx 可能已经重载之后再把盘面改一次，两次写盘之间任何一步
+# 失败都会留下「既不是旧配置也不是新配置」的状态。动作在覆盖前把当前
+# 配置装进 `<domain>-<时间戳>-pre-restore.tar.gz`，失败报告与这一步的
+# 成功文本里都给出路径；要退回就用备份再恢复一次，或在文件页里改。
+#
+# 解压走 zaobot_files 的 M15-01 安全实现：zip slip、绝对路径在写盘前拒绝，
+# 软链/硬链接/设备条目跳过并报告。目标固定 <site_root>，接口不接受目录。
+id: site_restore
+name: 站点恢复
+description: 从备份安全解压覆盖站点配置，随后校验配置并重载 nginx；覆盖前保留 pre-restore 备份，失败不自动还原。
+category: 站点
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 恢复只允许出现这个站点的配置条目
+  - name: file
+    label: 备份文件名
+    kind: string
+    required: true
+    placeholder: example.com-20261122-120000.tar.gz
+    help: 只接受备份目录下的文件名，不能带路径
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 恢复的解压目标；数据目录不是 /var/lib/zaobot 时要跟着改
+  - name: backup_dir
+    label: 备份存放目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/backups/sites
+    help: 站点备份固定落在这里；接口由 server 计算，前端不传
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+steps:
+  - id: restore
+    name: 解压备份并覆盖配置
+    action: site_restore
+    args:
+      domain: "{{ params.domain }}"
+      archive: "{{ params.backup_dir }}/{{ params.file }}"
+      site_root: "{{ params.site_root }}"
+      backup_dir: "{{ params.backup_dir }}"
+      # 安全解压的路径策略根。引擎注入；未注入时剧本失败而不是用空串。
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 1200
+
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  # 断言恢复出的配置是普通文件。不写 expect: symlink：恢复不改变启用状态，
+  # 停用的站没有 sites-enabled 链接也应该能恢复；启用状态由原链接保持。
+  - id: verify
+    name: 确认配置已恢复
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: file
+      origin: output

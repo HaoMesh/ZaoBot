@@ -1,0 +1,87 @@
+# 站点应用（同名覆盖）：按规格生成配置、启用、校验并重载。
+#
+# 与 `site_create` 的差别只有一处：`site_write` 用 `mode: apply`。目标已存在时
+# 先备份为 `<path>.bak-zaobot-<unix>` 再原子替换；不存在时行为与创建相同。
+#
+# **`write_conf` 刻意不声明回滚。** 覆盖的场景下删掉新文件也救不回旧配置；
+# 旧配置在备份里，报告会给出备份路径。这是对「失败自动还原」的有意放宽——
+# 建站（目标原本不存在）也统一按这条处理，靠备份与报告说明，而不是靠引擎
+# 逆序删文件（那样会给「已覆盖」的站点制造一个「配置消失」的坏状态）。
+# `symlink` 的回滚保持现状（撤掉本次建的链接）。
+#
+# `spec` 是完整站点规格的 JSON 字符串；`domain` 单独传是为了在引擎层就能拦住
+# 「前端把域名传串」一类的事故（不一致直接失败，不写盘）。
+id: site_apply
+name: 站点应用（nginx）
+description: 按站点规格生成配置、启用、校验并重载；同名覆盖前保留备份。
+category: 站点
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    help: 必须与 spec.domain 一致
+  - name: spec
+    label: 站点规格（JSON）
+    kind: string
+    required: true
+    help: '{"v":1,"kind":"proxy","domain":"app.example.com","proxy":{"upstream":"127.0.0.1:3000"}}'
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+steps:
+  - id: prepare_logs
+    name: 准备日志目录
+    action: mkdir_p
+    args:
+      path: "{{ params.site_root }}/logs"
+
+  - id: write_conf
+    name: 写入站点配置
+    action: site_write
+    args:
+      domain: "{{ params.domain }}"
+      spec: "{{ params.spec }}"
+      site_root: "{{ params.site_root }}"
+      mode: apply
+      # 与 site_create 同样的逐字 include：保存一次站点后它仍在 WAF 的
+      # protected 清单里（M16-02 的验收不变式）。
+      waf_include: "{{ zaobot.data_dir }}/waf/server.conf"
+
+  - id: enable
+    name: 启用站点
+    action: symlink
+    args:
+      target: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      link: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+    rollback:
+      action: unlink
+      args:
+        path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+
+  - id: test
+    name: 校验配置
+    action: nginx_test
+    args: {}
+
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  - id: verify
+    name: 确认已启用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: symlink
+      origin: output

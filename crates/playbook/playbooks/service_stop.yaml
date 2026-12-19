@@ -1,0 +1,25 @@
+# 停止一个 systemd 服务。
+#
+# 停止会中断该服务正在处理的工作；面板只接受恰好一个 .service 后缀的单元。
+# 受保护单元（SSH/面板/网络/防火墙/容器运行时等）在任何 systemctl 之前拒绝。
+id: service_stop
+name: 停止服务
+description: 停止服务会中断它正在处理的工作，期间不可用。真实执行需要当前密码。
+category: 服务
+danger: true
+reauth: true
+params:
+  - name: unit
+    label: systemd 服务单元
+    kind: unit
+    required: true
+    placeholder: nginx.service
+    help: "完整单元名，必须恰好包含一个 .service 后缀（例如 nginx.service）"
+steps:
+  - id: control
+    name: 停止
+    action: service_control
+    args:
+      unit: "{{ params.unit }}"
+      op: stop
+    timeout_secs: 90

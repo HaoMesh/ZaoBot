@@ -1,0 +1,37 @@
+# 数据库：删用户。不可逆，界面必须二次确认。
+id: db_user_drop
+name: 删除数据库用户
+description: 删除一个数据库用户（MySQL / PostgreSQL）。该用户已授予的权限一并消失，不可恢复。
+category: 数据库
+danger: true
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysql 客户端；postgres 用 psql（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: user
+    label: 要删除的用户
+    required: true
+    placeholder: appuser
+  - name: host
+    label: 用户的主机部分
+    kind: choice
+    options: [localhost, loopback, "::1", any]
+    default: localhost
+    help: MySQL 必须与该用户在 mysql.user 里的 host 一致；::1 是 IPv6 回环；PostgreSQL 没有 user@host，此参数会被忽略
+steps:
+  - id: drop
+    name: 删除用户
+    action: db_user_drop
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      user: "{{ params.user }}"
+      host: "{{ params.host }}"

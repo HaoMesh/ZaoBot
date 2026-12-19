@@ -1,0 +1,130 @@
+# 停用站点：查配置 → 确认已启用 → 摘链 → 校验 → 重载 → 验证。
+#
+# 存在的理由是**「停用」和「删除」被混成了一件事**。`site_delete` 会连
+# `sites-available` 里的配置一起删掉，删了就回不来；而维护、临时下线、
+# 排查问题时需要的只是「先摘掉」，配置留着——改天点一下就回来。
+#
+# 所以这个剧本**只做一件事**：把 sites-enabled 下那条软链摘掉。
+# 它没有 `remove_conf`，也不碰 sites-available 里的任何字节。
+# 要彻底删除用「删除站点」（`site_delete`）。
+#
+# 它同时是 `site_enable` 的另一半。启用剧本的注释里写着「ZaoBot 没有停用剧本，
+# 所以不能报『已启用』」——那个缺口由这个文件补上：现在报错能给得出路了。
+#
+# **要求站点当前已启用**。disable 的 rollback 是「把链接放回去」：站点本来
+# 就没启用时回滚会凭空造出一条链接，把状态改坏。要求「已启用」，回滚就总是
+# 精确的——摘了哪条，就放回哪条。被手工停用过的站请人工看一眼再处理。
+id: site_disable
+name: 停用站点
+description: |
+  摘掉 sites-enabled 里的软链并重载 nginx，配置文件保留在 sites-available。
+  之后可以随时用「启用」恢复。要彻底删除用「删除站点」。
+category: 站点
+# 没纳管 nginx 时，摘掉链接不会让任何进程重新读配置：执行「成功」但站点还在
+# 服务，这种成功比直接拒绝更糟（与 site_create / site_enable 同一个理由）。
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 两个 conf 用的都是它；配置不存在时第一步就失败
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+  # 参数名叫 nginx_unit 而不是 unit：剧本里别处（如 service_restart）的 `unit`
+  # 指的是被操作的服务名，这里指的是「载入配置的那个 nginx 进程」。
+  - name: nginx_unit
+    label: nginx 服务单元
+    kind: string
+    default: nginx
+    help: systemd 单元名。自编译或自定义单元名的机器要改这里
+#
+# 六步，每一步的位置都有前置依赖，不要重排：
+#
+#   check_conf     →  配置不在，就谈不上停用（也说明这个域名填错了）
+#   check_enabled  →  必须确认它是**软链**才能 unlink（见该步注释）
+#   disable        →  唯一改盘的一步，所以它带 rollback
+#   test           →  必须在 reload 之前：别 reload 一个坏状态
+#   reload         →  唯一让「摘链」生效的动作，必须在 test 之后
+#   verify         →  断言的是本剧本的产物，所以 origin: output
+#
+# 与 site_delete 的差别只有一步：这里没有 remove_conf。那一行是这个剧本
+# 「不删配置」的**唯一**实现，也是 `site_disable_never_removes_config` 守的东西。
+steps:
+  # 配置不存在时摘链，unlink 是幂等的（目标不在也返回成功），于是「停用一个
+  # 不存在的域名」会显示成功——用户以为停了，其实一开始就没有这个站。
+  # 用 file 而不是 exists：exists 会放行目录（比如域名写成了某个目录名）。
+  - id: check_conf
+    name: 检查配置存在
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: file
+      # 不写 origin：这是**前提**，不是本剧本的产物。预演也真查。
+
+  # 只断言「存在」不够：手工放进 sites-enabled 的**普通文件**也会通过，
+  # 而 disable 的 unlink 会把它删掉、回滚的 symlink 再把它重建成软链——
+  # 文件类型被换了，不是原状。`expect: symlink` 让这种路径当场失败，
+  # 用户自己去决定那个文件该怎么办（本剧本不替他猜）。
+  - id: check_enabled
+    name: 检查站点已启用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: symlink
+
+  # 只摘软链。nginx 内存里还留着配置，这一步之后它仍在服务这个站，
+  # 要到 reload 才真正停下。sites-available 那份配置**不动**。
+  - id: disable
+    name: 停用站点
+    action: unlink
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+    # 回滚点：摘的是哪条软链就放回哪条。check_enabled 保证了这里不会凭空
+    # 造链接（那条断言就是为这一步的回滚服务的）。
+    rollback:
+      action: symlink
+      args:
+        target: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+        link: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+
+  # **这一步校验的不是被停用的那份配置。** 链接已经摘掉了，这个站不在
+  # include 链里，nginx -t 根本不会读它的 sites-available 文件。它校验的是
+  # 「摘掉这条链之后，其它站还都好好的」——正是停用该保证的事（比如某个站
+  # 的配置依赖了被摘掉的那个，冲突在这里才暴露）。
+  # 别指望它替你验被停用站的语法：要验那个，去启用剧本或者 `nginx -t` 前先看配置。
+  - id: test
+    name: 校验其余配置
+    action: nginx_test
+    args: {}
+
+  # 唯一让摘链生效的动作。test 已经保证剩下的是可读的，这里失败只剩两类原因：
+  # 权限（非 root）、单元名写错（nginx_unit）。
+  - id: reload
+    name: 重载 nginx
+    action: nginx_reload
+    args:
+      unit: "{{ params.nginx_unit }}"
+
+  # expect: absent 而不是再用 file_stat：file_stat 对不存在的路径返回
+  # Ok(exists=false)，永远是 ok——「摘掉了」和「权限问题静默残留」它分不出来。
+  # 这里要的是「链接真的不在了」这个断言。
+  - id: verify
+    name: 确认已停用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-enabled/{{ params.domain }}.conf"
+      expect: absent
+      # 这个「不存在」是上面 disable 造出来的结果。预演里 unlink 只出计划、
+      # 不落盘，此时断言「已停用」必然失败；真跑照常断言。
+      # 注意 check_conf / check_enabled 不写这个参数：它们是前提，预演也该查。
+      origin: output
+      #
+      # 断言的是 sites-enabled 下的**链接**。sites-available 下的配置必须仍在——
+      # 那条由「本剧本没有 remove_conf」保证，不是由这一步的路径保证。

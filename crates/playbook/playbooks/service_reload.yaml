@@ -1,0 +1,25 @@
+# 重载一个 systemd 服务。
+#
+# 只有当前 active 的单元才适用 reload；写前预检不是 active 会直接失败，
+# 不去猜「也许 systemctl 会成功」。面板只接受恰好一个 .service 后缀。
+id: service_reload
+name: 重载服务
+description: 重载会重新读取配置，期间可能短暂不可用；只有运行中的服务可重载。真实执行需要当前密码。
+category: 服务
+danger: true
+reauth: true
+params:
+  - name: unit
+    label: systemd 服务单元
+    kind: unit
+    required: true
+    placeholder: nginx.service
+    help: "完整单元名，必须恰好包含一个 .service 后缀（例如 nginx.service）"
+steps:
+  - id: control
+    name: 重载
+    action: service_control
+    args:
+      unit: "{{ params.unit }}"
+      op: reload
+    timeout_secs: 90

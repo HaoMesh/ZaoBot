@@ -1,0 +1,54 @@
+# 管理 PHP 扩展（ADR-043）。
+#
+# 只管理代码内置目录中的十个扩展（bcmath / curl / gd / intl / mbstring /
+# mysql / opcache / soap / xml / zip），不接受任意包名、PECL、远程脚本或
+# 额外仓库。包名由 `php<version>-<suffix>` 生成，ini 模块名来自目录表。
+#
+# - 仅 Debian/Ubuntu：RHEL 系扩展随系统包管理、包名与 /etc/php.d 语义不同，
+#   首批只读，动作直接拒绝且不执行任何命令。
+# - install/remove 用 apt-get（不 update、不装推荐包；remove 不 purge、
+#   不 autoremove，保留 /etc/php/<version> 配置）。
+# - enable/disable 用 phpenmod/phpdismod；mysql 与 xml 会一次传多个 ini 模块。
+# - 操作后只尝试 `systemctl reload php<version>-fpm`（不 enable/start），
+#   再跑 `php<version> -m` 验证；可选步骤失败只警告。
+# - remove 必须逐字输入 extension 作为第二道确认；四个操作都需要当前密码。
+id: php_extension
+name: 管理 PHP 扩展
+description: 在 Debian/Ubuntu 上安装、启用、停用或卸载固定目录中的 PHP 扩展；不接受任意包名，不执行 PECL/远程脚本，不加仓库。
+category: 运行时
+danger: true
+reauth: true
+params:
+  - name: op
+    label: 操作
+    kind: choice
+    options: [install, enable, disable, remove]
+    required: true
+    default: install
+    help: install / enable / disable / remove
+  - name: version
+    label: PHP 版本
+    kind: string
+    required: true
+    help: 形如 8.2（major.minor，两位数字段）
+  - name: extension
+    label: 扩展
+    kind: string
+    required: true
+    help: 只能是固定目录中的 id：bcmath / curl / gd / intl / mbstring / mysql / opcache / soap / xml / zip
+  - name: confirm
+    label: 确认
+    kind: string
+    default: ""
+    help: remove 时必须逐字输入 extension；install / enable / disable 留空即可
+steps:
+  - id: manage
+    name: "{{ params.op }} PHP 扩展 {{ params.extension }}"
+    action: php_extension
+    args:
+      op: "{{ params.op }}"
+      version: "{{ params.version }}"
+      extension: "{{ params.extension }}"
+      confirm: "{{ params.confirm }}"
+    # apt-get 安装/卸载 + 可选 reload + 验证；ADR-043 给该动作的上限是 1200s。
+    timeout_secs: 1200

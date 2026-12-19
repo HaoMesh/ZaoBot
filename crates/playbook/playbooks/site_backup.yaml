@@ -1,0 +1,47 @@
+# 站点备份：把 ZaoBot 管理的站点配置与被它引用的片段打进一个 tar.gz。
+#
+# 不含证书、站点根目录里的文件、日志：证书有续期机制（ADR-011），站点文件
+# 是用户数据（面板不打包），日志是排障材料（随时在变）。这三样都不该让
+# 一份「配置备份」变大、变旧、变不可信。
+#
+# 外部站（sites-available 里的手写配置，没有 zaobot-meta）拒绝备份：
+# 面板不知道它引用了哪些片段，也就不可能给出「完整」的包。
+#
+# tar 条目是相对 <site_root> 的：
+#   sites-available/<domain>.conf
+#   snippets/<name>.conf
+# 恢复时 -C <site_root> 直接解压，换一份数据目录也能用。
+id: site_backup
+name: 站点备份
+description: 把 ZaoBot 管理的站点配置与被引用的片段打包成 tar.gz；不含证书、站点文件与日志。
+category: 备份
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 必须是有 zaobot-meta 的 ZaoBot 站点；外部站会失败
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+  - name: backup_dir
+    label: 备份存放目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/backups/sites
+    help: 站点备份固定落在这里；接口由 server 计算，前端不传
+steps:
+  - id: backup
+    name: 打包站点配置
+    action: site_backup
+    args:
+      domain: "{{ params.domain }}"
+      site_root: "{{ params.site_root }}"
+      backup_dir: "{{ params.backup_dir }}"
+    timeout_secs: 600

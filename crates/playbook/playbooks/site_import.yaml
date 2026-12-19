@@ -1,0 +1,127 @@
+# 导入：把宿主已有的站点配置**复制**进 ZaoBot 自己的目录（ADR-011）。
+#
+# 只复制配置文件。证书、站点文件、include 的 snippet 全部留在宿主原地
+# （决策四）——所以这不是「迁移」，是「接管那份文本」。导入之后这份配置仍然
+# 依赖宿主的路径，改宿主那个 snippet 会同时影响两边。
+#
+# **没有 enable、没有 nginx_test、没有 nginx_reload，这是刻意的：**
+#
+#   1. 不建 sites-enabled 软链（决策二）。宿主 sites-enabled 里那条还在，
+#      再挂一条同 server_name 的链接 → nginx 报 conflicting server name，
+#      实际生效哪个取决于 include 的顺序。用户看到「导入成功」，行为却不确定——
+#      这是最坏的一种成功。
+#   2. 不 reload（决策五）。导入是文件复制，reload 不是它的收尾；而 reload 会把
+#      宿主那些站一起重新加载，宿主的某个站配置有问题会连累所有站。
+#   3. 不跑 nginx -t。这份配置还没被任何 include 读到，现在测它测的是宿主的
+#      include 链，不是这一份；而它依赖的 snippet / 证书在 ZaoBot 看来是外部文件，
+#      校验失败只会给出一个用户无从下手的错误。
+#
+# 「启用」是用户禁用原站之后单独做的一步。将来谁觉得「导入时顺手启用多方便」，
+# `site_import_never_enables_or_reloads` 这条测试会红。
+id: site_import
+name: 导入已有站点
+description: >-
+  把宿主上已有的站点配置复制到 ZaoBot 目录。只复制配置文件——证书、站点文件、
+  include 的 snippet 都留在宿主原地。导入后站点是「已导入、未启用」状态：
+  你需要在宿主侧禁用原站并 reload，再回到站点页点「启用」。面板不会替你动宿主的目录。
+category: 站点
+# 没纳管 nginx 时，写进 ZaoBot 目录的配置不会被任何进程读到——
+# 「执行成功但谁都不认」，不如在执行前直接拒绝。
+requires:
+  adopted: nginx
+params:
+  - name: domain
+    label: 域名
+    kind: domain
+    required: true
+    placeholder: example.com
+    help: 会成为 ZaoBot 里的配置文件名，只接受合法域名；和源配置里的 server_name 不一致不会报错，请自己核对
+  - name: source
+    label: 源配置文件
+    kind: path
+    required: true
+    placeholder: /etc/nginx/sites-available/example.com.conf
+    help: 要导入的配置文件绝对路径。通常是宿主 sites-available 下的那个（写 sites-enabled 里的软链也行，会跟随）
+  - name: site_root
+    label: ZaoBot 站点目录
+    kind: path
+    required: true
+    default: /var/lib/zaobot/nginx
+    help: 纳管时登记的目录。数据目录不是 /var/lib/zaobot 时要跟着改
+steps:
+  # 第一步就查源：源不存在时不该在 ZaoBot 目录里建任何东西。
+  # 放在 mkdir_p 之前还有个实际理由——路径写错的人不该先得到一个空目录。
+  #
+  # `expect: exists` 而不是 `file`：宿主 `sites-enabled/` 里的路径十有八九是软链，
+  # 而 `require_path` 用 `symlink_metadata` 不跟随，软链会被判成 `symlink` 而不是
+  # `file`——写 `expect: file` 会把最常见的导入源直接拒掉。
+  # 类型检查交给 `file_copy`：它用 `metadata` 跟随软链后再判 `is_file()`，
+  # 「源是目录」这类错误在真正读它的那一步报，位置也对。
+  - id: check_source
+    name: 检查源配置
+    action: require_path
+    args:
+      path: "{{ params.source }}"
+      expect: exists
+
+  # 冲突检查必须在 mkdir_p 之前：冲突是「不该做」，不是「做失败了」。
+  # 先建目录再报冲突，等于给一次注定失败的导入留下痕迹。
+  #
+  # 用 absent 而不是 file_stat：file_stat 对不存在返回 Ok(exists=false)，
+  # 它分不出「不存在」（好事）和「查不到」（问题），这一步就永远是 ok。
+  # 不写 origin 就是默认的 input——目标是否已被占用是外部事实，预演也该真查。
+  - id: check_conflict
+    name: 检查目标未被占用
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: absent
+
+  # file_copy 要求父目录已存在：它不替你建目录——建目录是另一件事，
+  # 混进一次文件复制里，失败时就没法说清到底哪一半失败了。
+  # 预演里这一步只出计划，file_copy 也不查父目录，所以整条剧本能预演完。
+  - id: ensure_dir
+    name: 确保目录存在
+    action: mkdir_p
+    args:
+      path: "{{ params.site_root }}/sites-available"
+
+  # 只写 sites-available。注意这里没有 enable 步骤——见文件头。
+  #
+  # header 第一行的「由 ZaoBot 生成」是给 `crates/sites` 的 ZAOBOT_MARK 判据用的
+  # （文件头 512 字节内出现这五个字 → 站点列表里显示为「ZaoBot 管理的站」）。
+  # 从导入那一刻起它确实归 ZaoBot 管了（决策七），所以带上这行标记是对的；
+  # 顺带把来源与时间写进注释，省掉一张「这个站从哪来」的数据库表。
+  - id: copy
+    name: 复制配置
+    action: file_copy
+    args:
+      from: "{{ params.source }}"
+      to: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      mode: "0644"
+      header: |
+        # 由 ZaoBot 生成：从 {{ params.source }} 导入于 {{ now }}
+        # 这份配置尚未启用。启用前请确认宿主侧的站点已禁用并 reload。
+    # 回滚：把刚复制出来的文件删掉。
+    #
+    # file_copy 只创建新文件，它自己失败时磁盘上没有它的痕迹（引擎也只回滚
+    # 「已经成功」的步骤，失败那步的回滚不会跑）。所以这个回滚是给**它之后**的
+    # 步骤准备的：verify 一旦失败，文件会留在原处，用户重试就撞上「目标已存在」——
+    # 而那个文件正是上一次导入留下的。用户看着「已存在」的报错，会以为自己
+    # 填错了域名。「重试永远失败」比一次明确的失败难查得多。
+    rollback:
+      action: unlink
+      args:
+        path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+
+  # 断言真的落盘了。file_stat 不行（对不存在的路径返回 Ok(exists=false)），
+  # 用它做这一步等于没验：复制没成功也显示 ok。
+  - id: verify
+    name: 确认已导入
+    action: require_path
+    args:
+      path: "{{ params.site_root }}/sites-available/{{ params.domain }}.conf"
+      expect: file
+      # 这份文件是上面 copy 造出来的。预演里 file_copy 只出计划，此时断言
+      # 「文件存在」必然失败；真跑照常断言。
+      origin: output

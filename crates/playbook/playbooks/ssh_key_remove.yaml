@@ -1,0 +1,29 @@
+# 删除 root 或指定用户的一把公钥（序号从 1 起，对应 authorized_keys 里的非注释行）。
+#
+# danger: true——删错一行可能让目标用户再也进不来。硬保护：如果密码登录已经
+# 关闭，删到该用户没有任何合法公钥时动作层直接拒绝；预演只显示「类型 + 注释」，
+# 不回显 base64。
+id: ssh_key_remove
+name: 删除 SSH 公钥
+description: 按序号删除 root 或指定用户的公钥；密码登录已关闭时拒绝删掉最后一把合法公钥，预演脱敏显示。
+category: 安全
+danger: true
+params:
+  - name: index
+    label: 序号
+    kind: int
+    required: true
+    placeholder: 1
+    help: 从 1 起，对应 authorized_keys 中的第几把公钥（注释行不计）
+  - name: user
+    label: 目标用户
+    kind: string
+    help: 留空为 root；只支持 root 或 UID≥1000 且有 home 的可登录用户
+steps:
+  - id: remove_key
+    name: 删除公钥
+    action: ssh_key_remove
+    args:
+      index: "{{ params.index }}"
+      user: "{{ params.user }}"
+    timeout_secs: 30

@@ -1,0 +1,32 @@
+# 停止一个已安装的应用实例（B-07）。
+#
+# 用 `docker compose stop` 而不是 `down`：容器保留（stopped），命名卷、网络与
+# 实例目录都不动，之后 app_start 能原地再启动。卸载容器仍然只走 app_destroy。
+#
+# 不重写 compose.yaml/.env；单步、danger: false：可逆的状态切换，不需要二次确认。
+id: app_stop
+name: 停止应用
+description: 停止实例的容器但保留容器与数据（不重写 .env/compose），可用「启动应用」再启动。
+category: 应用
+danger: false
+params:
+  - name: app
+    label: 应用
+    kind: string
+    required: true
+    placeholder: redis
+    help: catalog 里的应用 id（redis / postgres / uptime-kuma / whoami）
+  - name: instance
+    label: 实例名
+    kind: string
+    default: ""
+    help: 留空 = 应用 id；必须是已安装的实例名
+steps:
+  - id: stop
+    name: 停止 {{ params.instance }}
+    action: app_stop
+    args:
+      app: "{{ params.app }}"
+      instance: "{{ params.instance }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 600

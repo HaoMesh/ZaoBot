@@ -1,0 +1,33 @@
+# 删除一个容器。
+#
+# danger: true——不可逆：容器挂的匿名卷、日志与 `docker diff` 会一起消失。
+# 命名卷不随容器删除而消失（docker 默认行为），面板也不提供「删容器顺便删卷」；
+# 要删卷走 volume_remove，输入卷名。
+# confirm_only: 键入容器名已经复核了删除目标，不再要求当前密码；
+# danger 保持 true，前端仍显示危险标记并二次确认。
+id: container_remove
+name: 删除容器
+description: 删除一个容器；运行中的容器要么先停止，要么显式勾选 force。不会删除任何数据卷。
+category: 容器
+danger: true
+confirm_only: true
+params:
+  - name: name
+    label: 容器名
+    kind: string
+    required: true
+    placeholder: nginx
+    help: 容器名或 ID，只接受字母数字与 _ . -
+  - name: force
+    label: 强制删除
+    kind: bool
+    default: "false"
+    help: 勾选后对运行中的容器执行 rm -f；不会删除任何数据卷
+steps:
+  - id: remove
+    name: 删除容器
+    action: docker_remove
+    args:
+      container: "{{ params.name }}"
+      force: "{{ params.force }}"
+    timeout_secs: 180

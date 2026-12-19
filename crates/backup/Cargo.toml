@@ -1,0 +1,20 @@
+[package]
+name = "zaobot-backup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-core.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+aes-gcm.workspace = true
+argon2.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+rpassword.workspace = true
+tracing.workspace = true
+libc.workspace = true

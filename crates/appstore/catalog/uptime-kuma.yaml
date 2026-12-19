@@ -1,0 +1,39 @@
+id: uptime-kuma
+name: Uptime Kuma
+category: tool
+version: "2.5.13"
+zaobot_min: "0.5.0"
+description: 自托管监控与状态页，数据保存在命名卷。
+icon: activity
+kind: docker
+source:
+  type: github
+  name: louislam/uptime-kuma
+  url: https://github.com/louislam/uptime-kuma
+params:
+  - key: PORT
+    label: 宿主端口
+    type: port
+    required: true
+    default: 3001
+    help: 只绑定回环地址 127.0.0.1，用反代站点对外提供访问。
+compose: |
+  services:
+    uptime-kuma:
+      image: louislam/uptime-kuma:2.5.13
+      restart: unless-stopped
+      ports:
+        - "127.0.0.1:${PORT}:3001"
+      volumes:
+        - uptime_kuma_data:/app/data
+  volumes:
+    uptime_kuma_data:
+volumes:
+  - uptime_kuma_data
+ports:
+  - ${PORT}
+healthcheck:
+  type: tcp
+  port: ${PORT}
+  timeout_secs: 120
+notes: 首次打开用浏览器访问 http://127.0.0.1:<端口>/ 创建管理员；数据在命名卷 <实例名>_uptime_kuma_data 中。

@@ -1,0 +1,28 @@
+[package]
+name = "zaobot-playbook"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zaobot-core.workspace = true
+zaobot-tools.workspace = true
+zaobot-docker = { path = "../docker" }
+zaobot-sites.workspace = true
+zaobot-appstore.workspace = true
+# M17-02：MySQL 写动作复用 dbadmin 的类型化语句与 Secret 校验。
+zaobot-dbadmin.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+libc.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+# 站点恢复的安全解压复用 M15-01（ADR-016 决策六）。整个 crate 是 unix 专用；
+# 非 unix 平台上这个依赖不存在，`site_restore` 动作明确失败。
+[target.'cfg(unix)'.dependencies]
+zaobot-files.workspace = true

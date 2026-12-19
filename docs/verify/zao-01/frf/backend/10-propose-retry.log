@@ -1,0 +1,35 @@
+锁已获取：test -p panel-server --filter propose
+本次同步有 4 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend/10-propose-retry.log
+  docs/verify/zao-01/frf/backend/14.log
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：965 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … test 2.004s
+  … test 4.008s
+  … test 6.013s
+  … test 8.017s
+  … test 10.021s
+  … test 12.025s
+  … test 14.029s
+  … test 16.033s
+  … test 18.037s
+  … test 20.042s
+  … test 22.046s
+  … test 24.051s
+  … test 26.055s
+  … test 28.059s
+  … test 30.063s
+  … test 32.067s
+  … test 34.071s
+  … test 36.075s
+  … test 38.079s
+  … test 40.083s
+  … test 42.088s
+  … test 44.093s
+  [test] 通过  44.49s
+  test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 1396 filtered out; finished in 1.50s
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全部通过，共 88 个测试

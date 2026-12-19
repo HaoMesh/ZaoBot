@@ -1,0 +1,23 @@
+# 受控运行时安装：Nginx（ADR-021 / ADR-025 §1.5）。
+#
+# Debian/Ubuntu 用发行版仓库的 nginx；RHEL 系用 dnf install -y nginx。
+# 不加第三方仓库、不执行远程脚本、不删除/升级现有包。
+# 卸载走独立的 runtime_remove（保留 /etc/nginx 配置与站点文件）。
+# 安装后可选 `systemctl enable --now nginx`：配置已有错误时可能启动失败，
+# 失败只警告、不把安装判成失败；验证 `nginx -v`（版本在 stderr）。
+#
+# `danger: true`：会拉取网络并改变系统包集合（服务是否启动由可选步骤决定）。
+id: runtime_nginx
+name: 安装 Nginx
+description: 按代码内置配方从发行版仓库安装 Nginx（Debian/Ubuntu 用 apt-get，RHEL 系用 dnf）；可选启动服务，失败只警告。
+category: 运行时
+danger: true
+steps:
+  - id: install
+    name: 安装并验证 Nginx
+    action: runtime_install
+    args:
+      runtime: nginx
+      data_dir: "{{ zaobot.data_dir }}"
+    # 包管理器安装 + 可选启动 + 版本验证；ADR-021 给 pkg_install 的上限是 900s。
+    timeout_secs: 900

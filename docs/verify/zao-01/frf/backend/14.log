@@ -1,0 +1,12 @@
+锁已获取：fmt-check
+本次同步有 5 个文件内容变化
+  .playwright-cli/console-2026-12-10T13-03-28-317Z.log
+  docs/verify/zao-01/frf/backend/13.log
+  docs/verify/zao-01/frf/backend/14.log
+  docs/verify/zao-01/frf/backend/current.txt
+  docs/verify/zao-01/frf/backend/summary.log
+镜像同步：964 个文件，清理 0 个陈旧文件
+  [sync] 通过  0.63s
+  … fmt-check 2.004s
+  [fmt-check] 通过  2.70s
+fmt-check 通过  2.7s

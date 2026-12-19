@@ -1,0 +1,39 @@
+# 数据库：导出。`mysqldump -r <文件>` 直接写盘，不把库读进内存。
+# v1.0 的 MySQL 备份是**未压缩**的 `.sql`（没有流式 gzip 管道，压缩记 backlog）；
+# PostgreSQL 仍是 `pg_dump -Fc` 的 `.dump`。
+# 文件名只接受 basename，落点是固定的 <data_dir>/backups/db/<engine>/<file>（server 注入）。
+id: db_dump
+name: 导出数据库
+description: MySQL 用 mysqldump 导出未压缩的 .sql，PostgreSQL 用 pg_dump -Fc 导出 .dump；落到面板管理的备份目录并返回文件大小。
+category: 数据库
+params:
+  - name: engine
+    label: 数据库引擎
+    kind: choice
+    options: [mysql, postgres]
+    default: mysql
+    help: mysql 用 mysqldump；postgres 用 pg_dump（本机 peer 认证）
+  - name: connection
+    label: 连接方式
+    kind: string
+    default: local
+    help: local（本机 socket / peer）或「数据库」页里保存的连接 id
+  - name: database
+    label: 要导出的库
+    required: true
+    placeholder: mydb
+  - name: dump_file
+    label: 备份文件名
+    required: true
+    placeholder: mydb-20261123.sql
+    help: 只能是文件名（不能带 / ）；MySQL 用 .sql（未压缩），PostgreSQL 用 .dump；落在面板固定的备份目录（mysql / postgres 子目录）
+steps:
+  - id: dump
+    name: 导出
+    action: db_dump
+    args:
+      engine: "{{ params.engine }}"
+      connection: "{{ params.connection }}"
+      database: "{{ params.database }}"
+      dump_file: "{{ params.dump_file }}"
+    timeout_secs: 3600

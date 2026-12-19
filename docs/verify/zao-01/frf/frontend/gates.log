@@ -1,0 +1,11 @@
+SOURCE_REV
+fa1a310ec337c4906393cd728ceb2d19043ec93c3460093685acf2a6c84be100  package.json
+73e133752dffb6a2bbfa39fa6609c9ab36063d9c9d89bd247e011b6ee5d3526d  package-lock.json
+b6ff64204d2ada1480a37b2494974de21fdaba96ceffb73fc5581db838208e3a  src/lib/agent/store.ts
+600e1ee2972cbd5deeac99c5270979f84a29688952c05529f9a46cde9eb815e6  src/lib/agent/constants.ts
+f79f8f3d23fc9c27e5cf4223ce1206fc4e6919eb31b5bde4ac5199d262862129  src/pages/agent/index.tsx
+npm warn cli npm v12.0.2 does not support Node.js v20.19.2. This version of npm supports the following node versions: `^22.22.2 || ^24.15.0 || >=26.0.0`. You can find the latest version at https://nodejs.org/.
+npm notice run panel-web-next@0.0.0 npx
+npm notice run 'tsc' --noEmit
+src/pages/bot/assistants.test.tsx(3,72): error TS1005: ';' expected.
+frontend gates EXIT 2

@@ -1,0 +1,41 @@
+# 卸载运行时：停止相关服务，再移除包或托管目录。
+#
+# - nginx：移除发行版包，不 purge，保留 /etc/nginx 与站点文件。
+# - docker：只移除 Docker 引擎包；/var/lib/docker 中的镜像、容器、卷保留。
+# - php：按版本移除 Debian/Ubuntu 的 php<version>-* 包；配置与站点文件保留。
+# - node：删除面板托管的指定版本目录；站点文件与数据库保留。
+#
+# 必须逐字输入 runtime 名确认；danger + 当前密码再认证。
+id: runtime_remove
+name: 卸载运行时
+description: 卸载 Nginx / Docker / PHP 版本或面板托管的 Node 版本；默认保留配置、站点文件和数据。
+category: 运行时
+danger: true
+reauth: true
+params:
+  - name: runtime
+    label: 运行时
+    kind: string
+    required: true
+    default: nginx
+    help: nginx / docker / php / node
+  - name: version
+    label: 版本
+    kind: string
+    default: ""
+    help: PHP 或 Node 必填；Nginx/Docker 留空
+  - name: confirm
+    label: 确认
+    kind: string
+    required: true
+    help: 逐字输入 runtime（nginx/docker/php/node）
+steps:
+  - id: remove
+    name: 停止并卸载 {{ params.runtime }}
+    action: runtime_remove
+    args:
+      runtime: "{{ params.runtime }}"
+      version: "{{ params.version }}"
+      confirm: "{{ params.confirm }}"
+      data_dir: "{{ zaobot.data_dir }}"
+    timeout_secs: 1200

@@ -1,0 +1,23 @@
+# 在发行版仓库提供的 Nginx 版本之间切换（Debian/Ubuntu）。
+#
+# 只接受 apt 源里已有的版本字符串；安装后 nginx -t，通过再重启 nginx。
+# 不添加第三方仓库，不执行 purge/autoremove；配置与站点文件保留。
+id: nginx_version_switch
+name: 切换 Nginx 版本
+description: 从当前 apt 源安装指定版本的 nginx，执行 nginx -t 后重启服务；不添加第三方仓库。
+category: 运行时
+danger: true
+reauth: true
+params:
+  - name: version
+    label: 包版本
+    kind: string
+    required: true
+    help: 来自 GET /api/nginx/versions 的版本字符串（例如 1.26.3-3+deb13u10）
+steps:
+  - id: switch
+    name: 切换 Nginx 版本
+    action: nginx_version_switch
+    args:
+      version: "{{ params.version }}"
+    timeout_secs: 1200

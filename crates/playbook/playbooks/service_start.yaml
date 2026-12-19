@@ -1,0 +1,29 @@
+# 启动一个 systemd 服务。
+#
+# 面板只接受恰好一个 .service 后缀的单元；.socket/.mount/.target/.timer 等
+# 不在服务页管理。保护名单（zaobot/ssh/防火墙/网络/容器运行时等）在动作层、
+# 任何 systemctl 之前拒绝，预演也不例外。
+#
+# 六个 per-op 剧本共用 service_control；danger + reauth 都在 YAML 里显式写出，
+# 便于界面与审计看到意图（动作层仍会再做一次再认证判定）。
+id: service_start
+name: 启动服务
+description: 立即启动服务；若它监听端口，启动后会对外提供能力。真实执行需要当前密码。
+category: 服务
+danger: true
+reauth: true
+params:
+  - name: unit
+    label: systemd 服务单元
+    kind: unit
+    required: true
+    placeholder: nginx.service
+    help: "完整单元名，必须恰好包含一个 .service 后缀（例如 nginx.service）"
+steps:
+  - id: control
+    name: 启动
+    action: service_control
+    args:
+      unit: "{{ params.unit }}"
+      op: start
+    timeout_secs: 90
