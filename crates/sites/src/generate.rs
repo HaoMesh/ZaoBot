@@ -869,15 +869,21 @@ mod tests {
 
     #[test]
     fn generate_probing_host_never_guesses_for_version_only() {
-        // 本机装没装 php-fpm 都不影响断言：要么命中本机真实存在的池，要么拒绝
-        // 生成让用户显式指定——不会出现「按版本猜的 Debian 路径」。
+        // 本机装没装 php-fpm、装的是哪种池都不影响断言：要么命中本机真实存在
+        // 的候选池，要么拒绝生成让用户显式指定——不会出现「按版本猜的路径」。
         let spec = php_spec_version_only("a.example.com", "/srv/a", "8.3");
+        let known = php::probe_all();
         match generate_probing_host(&spec, &ctx(false)) {
-            Ok(got) => assert!(
-                got.contains("fastcgi_pass unix:/run/php/php8.3-fpm.sock;")
-                    || got.contains("fastcgi_pass unix:/run/php-fpm/www.sock;"),
-                "{got}"
-            ),
+            Ok(got) => {
+                let chosen = php::socket_candidates(Some("8.3"))
+                    .into_iter()
+                    .find(|candidate| known.iter().any(|k| k == candidate))
+                    .expect("Ok 说明命中了一个候选池");
+                assert!(
+                    got.contains(&format!("fastcgi_pass unix:{chosen};")),
+                    "生成结果必须用探测到的 {chosen}：{got}"
+                );
+            }
             Err(err) => assert!(err.contains("php_socket"), "{err}"),
         }
     }
