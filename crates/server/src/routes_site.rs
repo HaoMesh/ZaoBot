@@ -470,7 +470,13 @@ mod tests {
         assert_eq!(app["proxy_send_host"], "app.internal");
         assert!(app["php_socket"].is_null());
         let php = find("php.example.com");
-        assert_eq!(php["php_socket"], "/run/php/php8.3-fpm.sock");
+        // 同 detail 用例：展示值取本机探测到的真实池，只校验落在 8.3 候选清单里。
+        let php_socket = php["php_socket"].as_str().expect("php 站应有 socket");
+        let php_candidates = zaobot_sites::php::socket_candidates(Some("8.3"));
+        assert!(
+            php_candidates.iter().any(|c| c == php_socket),
+            "socket {php_socket} 不在 8.3 候选清单里：{php_candidates:?}"
+        );
         assert!(php["proxy_send_host"].is_null());
         let hand = find("hand.example.com");
         assert_eq!(hand["proxy_send_host"], "hand.internal");
@@ -523,7 +529,18 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(site.php_version.as_deref(), Some("8.2"));
-        assert_eq!(site.php_socket.as_deref(), Some("/run/php/php8.2-fpm.sock"));
+        // 展示值来自本机探测：命中哪个真实存在的池就显示哪个。GitHub runner
+        // 上常有 /run/php/php-fpm.sock，开发机常只有版本专属池，因此不能把
+        // 断言钉死在某一个路径上；只要落在 8.2 候选清单里即可。
+        let socket = site
+            .php_socket
+            .as_deref()
+            .expect("只给 version 时应给出 socket");
+        let candidates = zaobot_sites::php::socket_candidates(Some("8.2"));
+        assert!(
+            candidates.iter().any(|c| c == socket),
+            "socket {socket} 不在 8.2 候选清单里：{candidates:?}"
+        );
         let _ = std::fs::remove_dir_all(&state.cfg.data_dir);
     }
 
