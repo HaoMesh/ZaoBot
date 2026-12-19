@@ -1218,7 +1218,17 @@ server {
             ),
         );
         let php = one(&root, "php.example.com").await.unwrap();
-        assert_eq!(php.php_socket.as_deref(), Some("/run/php/php8.2-fpm.sock"));
+        // 展示值取本机探测到的真实池（探测不到才回退版本默认路径），
+        // 不能钉死在某一个路径上——宿主可能有通用池，也可能没有。
+        let socket = php
+            .php_socket
+            .as_deref()
+            .expect("只给 version 时应有 socket 展示值");
+        let candidates = crate::php::socket_candidates(Some("8.2"));
+        assert!(
+            candidates.iter().any(|candidate| candidate == socket),
+            "socket {socket} 不在 8.2 候选清单里：{candidates:?}"
+        );
         let app = one(&root, "app.example.com").await.unwrap();
         assert_eq!(
             app.proxy_send_host.as_deref(),
